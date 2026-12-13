@@ -86,11 +86,30 @@ Hexágono de **5 mm o 7 mm entre caras**, con la punta hacia arriba y un círcul
 
 Abra una [issue](../../issues) con: nombre de la herramienta, versión de Fusion, pasos para reproducir y el texto del error (captura del mensaje). Vea también el [historial de versiones](CHANGELOG.es.md).
 
-## Licencia y créditos
+## Licencia, créditos y condiciones de uso
 
-MIT. Vea [`LICENSE`](LICENSE) y la carpeta `EasyCad/licenses`.
+El código está bajo licencia **MIT** (vea [`LICENSE`](LICENSE) y la carpeta [`EasyCad/licenses`](EasyCad/licenses)). Cada componente de terceros mantiene su propia licencia.
 
-- Base: [FusionKit](https://github.com/000ZJM000/FusionKit), de Jeremy (MIT).
-- Generador de engranaje cónico: crédito a R. Marchese.
-- Celosía de Aligeramiento: incluye pyclipper (MIT) y Clipper (Boost Software License).
-- Traducción, integración EasyCad y nuevas funciones: Robotech FTC 26914.
+### Créditos
+
+| Componente | Origen | Licencia |
+| --- | --- | --- |
+| Base del add-in (engranajes cilíndrico y cónico, sinfín, polea, celosía) | [FusionKit](https://github.com/000ZJM000/FusionKit), de Jeremy | MIT |
+| Generador de engranaje cónico | Crédito a R. Marchese (indicado en el FusionKit original) | según FusionKit |
+| Celosía de Aligeramiento: biblioteca pyclipper 1.4.0 | Ratajc, Treyer, Chalton | MIT |
+| Celosía de Aligeramiento: biblioteca Clipper 6.4.2 (dentro de pyclipper) | Angus Johnson | Boost Software License 1.0 |
+| Traducción, integración EasyCad, agujero hexagonal, espina de pescado, brida y polea XL | Robotech FTC 26914 | MIT |
+
+Los textos completos están en `EasyCad/licenses/` y en `EasyCad/tools/lattice/_vendor/THIRD_PARTY_NOTICES.txt`.
+
+### Condiciones de uso
+
+Pedimos a quien use, copie o adapte EasyCad:
+
+1. **Mantenga los créditos y la licencia.** Al redistribuir, incluya `LICENSE`, la carpeta `licenses/` y los avisos de derechos de autor, como exige la licencia MIT.
+2. **Cite la fuente.** Si publica una versión propia, indique que se basa en el EasyCad de Robotech FTC 26914 y en FusionKit, con un enlace a este repositorio.
+3. **Indique qué cambió.** Describa los cambios en su propio `CHANGELOG`, para que nadie confunda su versión con la original.
+4. **Use otro nombre y otro logo en versiones modificadas.** El nombre "EasyCad" y el logo de Robotech FTC 26914 identifican la versión original del equipo.
+5. **Sin garantía.** El add-in se ofrece "tal cual". Revise siempre las piezas en Fusion antes de imprimir o mecanizar.
+
+Para alianzas, dudas o solicitudes de autorización, abra una [issue](../../issues) en este repositorio.
