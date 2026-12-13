@@ -8,6 +8,7 @@ Cria o painel "EasyCad" na aba Sólido, com um botão (menu suspenso) que reúne
   - Timing Pulley    (tools/pulley)
   - Lightening Lattice       (tools/lattice)
 
+Copyright (c) 2026 Robotech FTC 26914. Based on FusionKit by Jeremy (MIT). License: see LICENSE and the "licenses" folder.
 Cada ferramenta é carregada de forma isolada: se uma falhar ao carregar, as outras continuam funcionando.
 As ferramentas são baseadas no FusionKit (Jeremy, licença MIT). Veja a pasta "licenses".
 """

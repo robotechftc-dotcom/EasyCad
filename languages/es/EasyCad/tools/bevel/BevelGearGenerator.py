@@ -1,4 +1,6 @@
 #Author-AI
+# Crédito al generador original de engranaje cónico: R. Marchese (vía FusionKit, de Jeremy, MIT).
+# Adaptado por Robotech FTC 26914 (traducción, agujero hexagonal y espesor). Licencia MIT: vea la carpeta "licenses".
 #Description-Genera un par de engranajes cónicos rectos (piñón y corona) engranados con ejes a 90°.
 
 import adsk.core, adsk.fusion, adsk.cam, traceback

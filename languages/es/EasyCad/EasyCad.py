@@ -8,6 +8,7 @@ Cria o painel "EasyCad" na aba Sólido, com um botão (menu suspenso) que reúne
   - Polea Sincronizadora    (tools/pulley)
   - Celosía de Aligeramiento       (tools/lattice)
 
+Copyright (c) 2026 Robotech FTC 26914. Basado en FusionKit, de Jeremy (MIT). Licencia: vea LICENSE y la carpeta "licenses".
 Cada ferramenta é carregada de forma isolada: se uma falhar ao carregar, as outras continuam funcionando.
 As ferramentas são baseadas no FusionKit (Jeremy, licença MIT). Veja a pasta "licenses".
 """
