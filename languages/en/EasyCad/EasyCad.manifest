@@ -1,0 +1,13 @@
+{
+    "autodeskProduct": "Fusion",
+    "type": "addin",
+    "id": "5e0b3c1a-7a41-4d52-9c1e-26914a0b7c01",
+    "author": "Robotech FTC 26914 (based on FusionKit by Jeremy)",
+    "description": {
+        "": "EasyCad, the Robotech toolkit: spur, herringbone and bevel gears, worm and wheel, timing pulleys and lightening lattice, all in a single menu."
+    },
+    "version": "1.0.0",
+    "runOnStartup": true,
+    "supportedOS": "windows",
+    "editEnabled": true
+}

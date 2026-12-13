@@ -1,0 +1,96 @@
+<p align="center"><img src="docs/logo.png" alt="Robotech FTC 26914" width="160"></p>
+
+# EasyCad
+
+🌐 [Português](README.md) · **English** · [Español](README.es.md)
+
+CAD tools from **Robotech FTC 26914** for **Autodesk Fusion**, bundled into a single add-in. Open Fusion, click the **EasyCad** button (with the team logo), pick the part, adjust the numbers and Fusion builds the finished solid.
+
+Based on [FusionKit](https://github.com/000ZJM000/FusionKit) (MIT) by Jeremy. Interface translated and many new features added for our robotics routine.
+
+> **Windows** only. Works with personal, educational and commercial Fusion.
+
+## Tools
+
+| Tool | What it creates |
+| --- | --- |
+| Spur Gear | Straight involute gear as a solid, with thickness and bore |
+| Herringbone Gear | V-shaped gear (two opposite helices), with a **mirrored** option to form a pair |
+| Bevel Gear (90°) | Pinion + gear pair, axes at 90°, with a separate bore for each |
+| Worm Gear | Worm and wheel, separate or as an assembly |
+| Timing Pulley | Toothed pulley as a solid (GT, HTD and **XL**), with bore and optional flange |
+| Lightening Lattice | Weight-reduction cutouts on flat faces |
+
+Every dialog shows the **radii and diameters** (pitch, outside, root, bore) while you type, so you know whether the part fits before creating it.
+
+## Download
+
+Pick the language of the add-in interface and download the ZIP (they are in the [`downloads/`](downloads) folder):
+
+| Language | File |
+| --- | --- |
+| Português (Brasil) | [`downloads/EasyCad-pt-BR.zip`](downloads/EasyCad-pt-BR.zip) |
+| **English** | [`downloads/EasyCad-en.zip`](downloads/EasyCad-en.zip) |
+| Español | [`downloads/EasyCad-es.zip`](downloads/EasyCad-es.zip) |
+
+Each ZIP contains a folder named **`EasyCad`**. That is the folder you install. The three versions are the same add-in in different languages, so install **only one** of them. The source folders are `EasyCad/` (Portuguese), `languages/en/EasyCad/` and `languages/es/EasyCad/`.
+
+> If the repository is private, only people invited to it can download. To share the ZIPs with everyone, make the repository public or publish them in **Releases**.
+
+## Install
+
+1. Close Fusion.
+2. Copy the whole **`EasyCad`** folder to:
+
+   ```
+   %APPDATA%\Autodesk\Autodesk Fusion 360\API\AddIns\
+   ```
+
+   (paste that path into the File Explorer address bar). The result must be `...\AddIns\EasyCad\EasyCad.py`.
+3. Open Fusion and a design. Go to **Utilities → Scripts and Add-Ins** (`Shift+S`) → **Add-Ins** tab.
+4. Select **EasyCad** and click **Run**. Tick **Run on Startup** to always load it.
+5. On the **Solid** tab the **EasyCad** button appears. Click it, choose the tool and **Open**.
+
+Do not rename the folder or the `EasyCad.py` and `EasyCad.manifest` files.
+
+### Update, switch language or remove
+
+- **Update / switch language:** in Fusion, select **EasyCad** under Add-Ins and click **Stop**. Close Fusion, replace the `EasyCad` folder with the new one and open it again.
+- **Remove:** stop the add-in, untick **Run on Startup** and delete the `EasyCad` folder.
+- **Duplicate panels:** if you used the separate FusionKit tools before, stop each one under Add-Ins and untick **Run on Startup**. Only EasyCad should stay active.
+
+## How to use
+
+All parts are created **at the origin, on the XY plane**. Then use **Move** in Fusion to position them. All length values are in **mm**.
+
+See the full field-by-field guide in [`docs/user-guide.en.md`](docs/user-guide.en.md). Summary:
+
+- **Spur Gear:** enter module, teeth, pressure angle, **Thickness** and **Center Bore** (no bore, round with free diameter, hexagonal 5 mm or 7 mm). Click OK.
+- **Herringbone:** same fields, plus **Helix Angle** and **Mirrored**. For a pair, create one normal and one mirrored gear with the same data.
+- **Bevel Gear:** module, pinion and gear teeth, face width (smaller than the cone distance) and **one bore for each gear**.
+- **Timing Pulley:** choose the family (GT, HTD or XL), size and teeth; set **Thickness**, bore and, if you want, **With flange**.
+- **Worm Gear / Lattice:** see the user guide.
+
+### Hexagonal bore
+
+Hexagon with **5 mm or 7 mm across flats**, pointing up, with a Ø0.8 mm circle on each of the 6 vertices (corner relief).
+
+## Important notes
+
+- The **XL** profile dimensions are nominal reference values. Check them against your belt manufacturer's drawing before producing.
+- The herringbone gear is built by a twisted sweep plus a mirror about the mid plane. If the helix comes out with the wrong hand, use **Mirrored**.
+- Always check the parts in Fusion before 3D printing or machining.
+- The English and Spanish versions were translated for this release and have not been tested in a real Fusion session. Some internal technical messages of the pulley and lattice libraries remain in English. Report any wrong text in an issue.
+
+## Problems and suggestions
+
+Open an [issue](../../issues) with: tool name, Fusion version, steps to reproduce and the error text (screenshot of the message). See also the [changelog](CHANGELOG.en.md).
+
+## License and credits
+
+MIT. See [`LICENSE`](LICENSE) and the `EasyCad/licenses` folder.
+
+- Base: [FusionKit](https://github.com/000ZJM000/FusionKit) by Jeremy (MIT).
+- Bevel gear generator: credit to R. Marchese.
+- Lightening Lattice: includes pyclipper (MIT) and Clipper (Boost Software License).
+- Translation, EasyCad integration and new features: Robotech FTC 26914.

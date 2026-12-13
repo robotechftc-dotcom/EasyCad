@@ -2,6 +2,8 @@
 
 # EasyCad
 
+🌐 **Português** · [English](README.en.md) · [Español](README.es.md)
+
 Ferramentas de CAD da **Robotech FTC 26914** para o **Autodesk Fusion**, reunidas em um único add-in, em português. Você abre o Fusion, clica no botão **EasyCad** (com a logo da equipe), escolhe a peça, ajusta os números e o Fusion cria o sólido pronto.
 
 Baseado no [FusionKit](https://github.com/000ZJM000/FusionKit) (MIT), de Jeremy. Interface traduzida e várias funções novas para a nossa rotina de robótica.
@@ -23,8 +25,17 @@ Todas as janelas mostram os **raios e diâmetros** (primitivo, externo, raiz, fu
 
 ## Baixar
 
-1. Nesta página, clique em **Code → Download ZIP** (ou em **Releases**, se houver uma versão publicada).
-2. Extraia o ZIP. Dentro dele está a pasta **`EasyCad`**. É essa pasta que você vai instalar.
+Escolha o idioma da interface do add-in e baixe o ZIP (ficam na pasta [`downloads/`](downloads)):
+
+| Idioma | Arquivo |
+| --- | --- |
+| **Português (Brasil)** | [`downloads/EasyCad-pt-BR.zip`](downloads/EasyCad-pt-BR.zip) |
+| English | [`downloads/EasyCad-en.zip`](downloads/EasyCad-en.zip) |
+| Español | [`downloads/EasyCad-es.zip`](downloads/EasyCad-es.zip) |
+
+Cada ZIP contém uma pasta chamada **`EasyCad`**. É essa pasta que você instala. As três versões são o mesmo add-in em idiomas diferentes, então instale **apenas uma**. As pastas com o código são `EasyCad/` (português), `languages/en/EasyCad/` e `languages/es/EasyCad/`.
+
+> Se o repositório for privado, só quem foi convidado consegue baixar. Para compartilhar os ZIPs com todos, deixe o repositório público ou publique-os em **Releases**.
 
 ## Instalar
 
@@ -42,9 +53,9 @@ Todas as janelas mostram os **raios e diâmetros** (primitivo, externo, raiz, fu
 
 Não renomeie a pasta nem os arquivos `EasyCad.py` e `EasyCad.manifest`.
 
-### Atualizar ou remover
+### Atualizar, trocar de idioma ou remover
 
-- **Atualizar:** no Fusion, selecione **EasyCad** em Add-Ins e clique em **Parar**. Feche o Fusion, substitua a pasta `EasyCad` pela nova e abra de novo.
+- **Atualizar / trocar de idioma:** no Fusion, selecione **EasyCad** em Add-Ins e clique em **Parar**. Feche o Fusion, substitua a pasta `EasyCad` pela nova e abra de novo.
 - **Remover:** pare o add-in, desmarque **Executar na inicialização** e apague a pasta `EasyCad`.
 - **Painéis duplicados:** se você usou antes as ferramentas separadas do FusionKit, pare cada uma em Add-Ins e desmarque **Executar na inicialização**. Só o EasyCad deve ficar ativo.
 

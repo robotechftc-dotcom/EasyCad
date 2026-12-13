@@ -1,0 +1,13 @@
+{
+    "autodeskProduct": "Fusion",
+    "type": "addin",
+    "id": "5e0b3c1a-7a41-4d52-9c1e-26914a0b7c01",
+    "author": "Robotech FTC 26914 (basado en FusionKit, de Jeremy)",
+    "description": {
+        "": "EasyCad, el kit de herramientas de Robotech: engranajes cilíndricos, espina de pescado y cónicos, sinfín y corona, poleas sincronizadoras y celosía de aligeramiento, en un único menú."
+    },
+    "version": "1.0.0",
+    "runOnStartup": true,
+    "supportedOS": "windows",
+    "editEnabled": true
+}
