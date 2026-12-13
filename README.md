@@ -85,11 +85,30 @@ Hexágono com a medida de **5 mm ou 7 mm entre faces**, com a ponta para cima e 
 
 Abra uma [issue](../../issues) com: nome da ferramenta, versão do Fusion, passos para reproduzir e o texto do erro (print da mensagem). Veja também o [histórico de versões](CHANGELOG.md).
 
-## Licença e créditos
+## Licença, créditos e condições de uso
 
-MIT. Veja [`LICENSE`](LICENSE) e a pasta `EasyCad/licenses`.
+O código é licenciado sob **MIT** (veja [`LICENSE`](LICENSE) e a pasta [`EasyCad/licenses`](EasyCad/licenses)). Cada componente de terceiros mantém a sua própria licença.
 
-- Base: [FusionKit](https://github.com/000ZJM000/FusionKit), de Jeremy (MIT).
-- Gerador de engrenagem cônica: crédito a R. Marchese.
-- Treliça de Alívio: inclui pyclipper (MIT) e Clipper (Boost Software License).
-- Tradução, integração EasyCad e novas funções: Robotech FTC 26914.
+### Créditos
+
+| Componente | Origem | Licença |
+| --- | --- | --- |
+| Base do add-in (engrenagens cilíndrica e cônica, sem-fim, polia, treliça) | [FusionKit](https://github.com/000ZJM000/FusionKit), de Jeremy | MIT |
+| Gerador de engrenagem cônica | Crédito a R. Marchese (indicado no FusionKit original) | conforme o FusionKit |
+| Treliça de Alívio: biblioteca pyclipper 1.4.0 | Ratajc, Treyer, Chalton | MIT |
+| Treliça de Alívio: biblioteca Clipper 6.4.2 (dentro do pyclipper) | Angus Johnson | Boost Software License 1.0 |
+| Tradução, integração EasyCad, furo hexagonal, espinha de peixe, flange e polia XL | Robotech FTC 26914 | MIT |
+
+Os textos completos estão em `EasyCad/licenses/` e em `EasyCad/tools/lattice/_vendor/THIRD_PARTY_NOTICES.txt`.
+
+### Condições de uso
+
+Pedimos a quem usar, copiar ou adaptar o EasyCad:
+
+1. **Mantenha os créditos e a licença.** Ao redistribuir, inclua o `LICENSE`, a pasta `licenses/` e os avisos de direitos autorais, como a licença MIT exige.
+2. **Cite a fonte.** Se publicar uma versão sua, diga que ela é baseada no EasyCad da Robotech FTC 26914 e no FusionKit, e com link para este repositório.
+3. **Indique o que mudou.** Descreva as alterações no seu `CHANGELOG`, para ninguém confundir a sua versão com a original.
+4. **Use outro nome e outra logo em versões modificadas.** O nome "EasyCad" e a logo da Robotech FTC 26914 identificam a versão original da equipe.
+5. **Sem garantia.** O add-in é oferecido "como está". Confira sempre as peças no Fusion antes de imprimir ou usinar.
+
+Para parcerias, dúvidas ou pedidos de autorização, abra uma [issue](../../issues) neste repositório.

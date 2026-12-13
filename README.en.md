@@ -86,11 +86,30 @@ Hexagon with **5 mm or 7 mm across flats**, pointing up, with a Ø0.8 mm circle 
 
 Open an [issue](../../issues) with: tool name, Fusion version, steps to reproduce and the error text (screenshot of the message). See also the [changelog](CHANGELOG.en.md).
 
-## License and credits
+## License, credits and terms of use
 
-MIT. See [`LICENSE`](LICENSE) and the `EasyCad/licenses` folder.
+The code is licensed under **MIT** (see [`LICENSE`](LICENSE) and the [`EasyCad/licenses`](EasyCad/licenses) folder). Each third-party component keeps its own license.
 
-- Base: [FusionKit](https://github.com/000ZJM000/FusionKit) by Jeremy (MIT).
-- Bevel gear generator: credit to R. Marchese.
-- Lightening Lattice: includes pyclipper (MIT) and Clipper (Boost Software License).
-- Translation, EasyCad integration and new features: Robotech FTC 26914.
+### Credits
+
+| Component | Source | License |
+| --- | --- | --- |
+| Add-in base (spur and bevel gears, worm gear, pulley, lattice) | [FusionKit](https://github.com/000ZJM000/FusionKit), by Jeremy | MIT |
+| Bevel gear generator | Credit to R. Marchese (as noted in the original FusionKit) | as in FusionKit |
+| Lightening Lattice: pyclipper 1.4.0 library | Ratajc, Treyer, Chalton | MIT |
+| Lightening Lattice: Clipper 6.4.2 library (inside pyclipper) | Angus Johnson | Boost Software License 1.0 |
+| Translation, EasyCad integration, hex bore, herringbone gear, flange and XL pulley | Robotech FTC 26914 | MIT |
+
+Full texts are in `EasyCad/licenses/` and in `EasyCad/tools/lattice/_vendor/THIRD_PARTY_NOTICES.txt`.
+
+### Terms of use
+
+We ask anyone who uses, copies or adapts EasyCad to:
+
+1. **Keep the credits and the license.** When redistributing, include `LICENSE`, the `licenses/` folder and the copyright notices, as the MIT license requires.
+2. **Cite the source.** If you publish your own version, say it is based on Robotech FTC 26914's EasyCad and on FusionKit, with a link to this repository.
+3. **Say what changed.** Describe your changes in your own `CHANGELOG`, so nobody confuses your version with the original.
+4. **Use another name and logo for modified versions.** The name "EasyCad" and the Robotech FTC 26914 logo identify the team's original version.
+5. **No warranty.** The add-in is provided "as is". Always check parts in Fusion before printing or machining.
+
+For partnerships, questions or permission requests, open an [issue](../../issues) in this repository.
