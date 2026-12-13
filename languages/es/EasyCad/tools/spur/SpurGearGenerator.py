@@ -1,4 +1,5 @@
-# Author: Jeremy
+# Author: Jeremy (FusionKit, MIT)
+# Adaptado por Robotech FTC 26914 (traducción, agujero hexagonal y espesor). Licencia MIT: vea la carpeta "licenses".
 #Description-Dibuja un perfil de engranaje evolvente optimizado (con origen, holgura y redondeo de punta).
 
 import adsk.core, adsk.fusion, adsk.cam, traceback

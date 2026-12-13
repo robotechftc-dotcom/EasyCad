@@ -1,4 +1,6 @@
 #Author-AI
+# Crédito ao gerador original de engrenagem cônica: R. Marchese (via FusionKit, de Jeremy, MIT).
+# Adaptado pela Robotech FTC 26914 (tradução, furo hexagonal e espessura). Licença MIT: veja a pasta "licenses".
 #Description-Gera um par de engrenagens cônicas retas (pinhão e coroa) engrenadas com eixos a 90°.
 
 import adsk.core, adsk.fusion, adsk.cam, traceback

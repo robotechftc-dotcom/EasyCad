@@ -8,6 +8,7 @@ Cria o painel "EasyCad" na aba Sólido, com um botão (menu suspenso) que reúne
   - Polia Sincronizadora    (tools/pulley)
   - Treliça de Alívio       (tools/lattice)
 
+Copyright (c) 2026 Robotech FTC 26914. Baseado no FusionKit, de Jeremy (MIT). Licença: veja LICENSE e a pasta "licenses".
 Cada ferramenta é carregada de forma isolada: se uma falhar ao carregar, as outras continuam funcionando.
 As ferramentas são baseadas no FusionKit (Jeremy, licença MIT). Veja a pasta "licenses".
 """

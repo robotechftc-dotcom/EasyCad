@@ -1,4 +1,5 @@
-# Author: Jeremy
+# Author: Jeremy (FusionKit, MIT)
+# Adapted by Robotech FTC 26914 (translation, hex bore and thickness). MIT license: see the "licenses" folder.
 #Description-Draws an optimized involute gear profile (With Origin, Backlash, and Tip Fillet).
 
 import adsk.core, adsk.fusion, adsk.cam, traceback

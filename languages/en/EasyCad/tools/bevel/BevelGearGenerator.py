@@ -1,4 +1,6 @@
 #Author-AI
+# Credit for the original bevel gear generator: R. Marchese (via FusionKit by Jeremy, MIT).
+# Adapted by Robotech FTC 26914 (translation, hex bore and thickness). MIT license: see the "licenses" folder.
 #Description-Generates a meshed pair of standard straight bevel gears (Pinion & Gear) at 90 degrees intersection.
 
 import adsk.core, adsk.fusion, adsk.cam, traceback
