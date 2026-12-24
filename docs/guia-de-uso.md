@@ -7,7 +7,7 @@ Todos os comprimentos estão em **mm**. As peças são criadas na **origem, no p
 ## Como abrir uma ferramenta
 
 1. Aba **Sólido** → botão **EasyCad** (logo da Robotech).
-2. Marque a ferramenta na lista e clique em **Abrir**.
+2. Na janela à direita, clique na imagem da ferramenta.
 3. Preencha os campos e clique em **OK**.
 
 ## Engrenagem Cilíndrica
@@ -22,7 +22,7 @@ Todos os comprimentos estão em **mm**. As peças são criadas na **origem, no p
 | Coef. de Addendum (ha*) / Folga no Pé (c*) | Altura do dente acima e abaixo do primitivo |
 | Raio do Pé (Rf) / do Topo (Rt) | Arredondamentos |
 | Espessura | Largura da engrenagem (0 cria só o esboço) |
-| Furo Central | Sem furo, Redondo (diâmetro livre), Hexagonal 5 mm ou Hexagonal 7 mm |
+| Furo Central | Veja a seção **Furos** (com **Folga do Furo**) |
 
 **Distância entre eixos** de um par: `m × (z1 + z2) / 2`.
 
@@ -53,9 +53,58 @@ Flange: 1,5 mm de espessura cada lado, Ø externo da polia + 4 mm, com chanfro i
 
 Perfil **XL**: passo 5,08 mm, canal trapezoidal. As medidas são nominais de referência; confira com o desenho da sua correia.
 
-## Furo hexagonal
+## Furos
 
-Hexágono de 5 ou 7 mm **entre faces**, ponta para cima, com um círculo de Ø0,8 mm em cada vértice. O furo precisa caber no raiz da peça: a janela avisa se ficar grande demais.
+| Furo | Medida |
+| --- | --- |
+| Redondo | Diâmetro que você digitar |
+| Hexagonal 5 mm, 7 mm, 3/8", 1/2" | Medida **entre faces**, ponta para cima, círculo de Ø0,8 mm em cada vértice |
+| REX 8 mm | Sextavado de 7 mm entre faces com os cantos num círculo de 8 mm |
+| Hub goBILDA | Centro de 14 mm + 4 furos de 4,15 mm num quadrado de 16 mm |
+
+O furo precisa caber dentro da raiz da peça; a janela avisa se ficar grande demais.
+
+### Folga do furo
+
+- Positiva deixa o furo mais solto; negativa aperta. Limite: -2 a +2 mm.
+- Vale para o diâmetro inteiro (ou de face a face), **não** para cada lado.
+- **Rosca:** no padrão Hub, -0,85 mm deixa os 4 furos com 3,3 mm, para o parafuso M4 abrir a própria rosca. O furo central de 14 mm não diminui. A rosca não é desenhada.
+- Cada impressora é diferente: imprima uma peça de teste antes.
+
+## Gerador de correias
+
+Cria a correia no formato que ela fica montada em duas polias.
+
+| Campo | Para que serve |
+| --- | --- |
+| Perfil | GT2 2 mm, GT2 3 mm, HTD 3M, HTD 5M ou XL |
+| Dentes da polia 1 e 2 | De 10 a 200 |
+| Dentes da correia | Até 400. Se não der para as polias, a janela avisa o mínimo |
+| Largura da correia | Padrão 9 mm; mínimo 2 mm. 0 cria só o desenho |
+
+A janela mostra a **distância entre centros** enquanto você digita.
+
+## Correia personalizada (TPU)
+
+Anel dentado redondo para imprimir em TPU.
+
+| Campo | Para que serve |
+| --- | --- |
+| Perfil | Os mesmos do gerador |
+| Dentes da correia | De 20 a 400 |
+| Largura | Padrão 9 mm; mínimo 2 mm |
+| Folga nos dentes | Afina os dentes para encaixar na polia (padrão 0,15 mm) |
+
+## Distância entre centros
+
+Escolha o sistema, o tipo de transmissão, a peça e os dentes. Aceita números inteiros de 8 a 500.
+
+| Sistema | Engrenagem | Correia | Corrente |
+| --- | --- | --- | --- |
+| REV (FTC) | MOD 0,75 (plástico) e 0,8 (metal) | GT2 3 mm | #25 |
+| REV (FRC) | 20DP | HTD 5M, GT2 3 mm, RT25 (0,25 in) | #25 e #35 |
+| goBILDA | MOD 0,8 | HTD 5M, HTD 3M, GT2 2 mm | 8 mm |
+| Personalizado | | XL (5,08 mm) | |
 
 ## Engrenagem Sem-fim e Treliça de Alívio
 

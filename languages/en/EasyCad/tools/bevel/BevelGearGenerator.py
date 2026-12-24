@@ -5,26 +5,63 @@
 
 import adsk.core, adsk.fusion, adsk.cam, traceback
 import math
+import rt_agrupar
 
 _handlers = []
 
 # ---- Furos (redondo / hexagonal com círculos nos vértices) ----
-BORE_ITEMS = ['No bore', 'Round', 'Hexagonal 5 mm', 'Hexagonal 7 mm']
-BORE_HEX_AF_MM = {'Hexagonal 5 mm': 5.0, 'Hexagonal 7 mm': 7.0}
+HUB = 'Hub goBILDA'
+REX = 'REX 8 mm'        # eixo goBILDA: redondo de 8 mm cortado por um sextavado de 7 mm
+HUB_CENTER_DIA_MM = 14.0     # furo central
+HUB_HOLE_DIA_MM = 4.15       # 4 furos dos parafusos
+HUB_HOLE_OFFSET_MM = 8.0     # quadrado de 16 x 16 mm (11,314 mm do centro)
+HUB_RADIUS_MM = math.hypot(HUB_HOLE_OFFSET_MM, HUB_HOLE_OFFSET_MM) + HUB_HOLE_DIA_MM / 2.0
+BORE_ITEMS = ['No bore', 'Round', 'Hexagonal 5 mm', 'Hexagonal 7 mm', 'Hexagonal 3/8"', 'Hexagonal 1/2"', REX, HUB]
+BORE_HEX_AF_MM = {'Hexagonal 5 mm': 5.0, 'Hexagonal 7 mm': 7.0, 'Hexagonal 3/8"': 9.525, 'Hexagonal 1/2"': 12.7}
 BORE_RELIEF_DIA_MM = 0.8
 
 
-def bore_radius_cm(kind, dia_cm):
+def bore_radius_cm(kind, dia_cm, folga_mm=0.0):
     """Maior raio (cm) ocupado pelo furo, a partir do centro."""
     if kind == 'Round':
-        return dia_cm / 2.0
+        return (dia_cm + folga_mm / 10.0) / 2.0
     if kind in BORE_HEX_AF_MM:
-        af = BORE_HEX_AF_MM[kind] / 10.0
+        af = (BORE_HEX_AF_MM[kind] + folga_mm) / 10.0
         return af / math.sqrt(3.0) + BORE_RELIEF_DIA_MM / 20.0
+    if kind == REX:
+        return (8.0 + folga_mm) / 20.0
+    if kind == HUB:
+        return (HUB_RADIUS_MM + folga_mm / 2.0) / 10.0
     return 0.0
 
 
-def draw_bore(sketch, cx, cy, kind, dia_cm):
+def _draw_rex(sketch, pt, folga_mm=0.0):
+    """Perfil REX: 6 faces planas (7 mm entre faces) com os cantos arredondados em 8 mm."""
+    R, flat = 4.0 + folga_mm / 2.0, 3.5 + folga_mm / 2.0
+    if flat <= R * math.cos(math.radians(30)):    # folga bem negativa: os cantos redondos somem, vira hexágono
+        rv = flat / math.cos(math.radians(30))
+        v = [(rv * math.cos(math.radians(60 * k + 30)), rv * math.sin(math.radians(60 * k + 30))) for k in range(6)]
+        lines = sketch.sketchCurves.sketchLines
+        first = lines.addByTwoPoints(pt(*v[0]), pt(*v[1]))
+        last = first
+        for k in range(2, 6):
+            last = lines.addByTwoPoints(last.endSketchPoint, pt(*v[k]))
+        lines.addByTwoPoints(last.endSketchPoint, first.startSketchPoint)
+        return
+    half = math.degrees(math.acos(flat / R))      # meia abertura de cada face plana
+    arcs = []
+    for k in range(6):
+        a0, a1 = math.radians(60 * k + half), math.radians(60 * k + 60 - half)
+        mid = math.radians(60 * k + 30)
+        arcs.append(sketch.sketchCurves.sketchArcs.addByThreePoints(
+            pt(R * math.cos(a0), R * math.sin(a0)), pt(R * math.cos(mid), R * math.sin(mid)),
+            pt(R * math.cos(a1), R * math.sin(a1))))
+    for k in range(6):
+        sketch.sketchCurves.sketchLines.addByTwoPoints(
+            arcs[k].endSketchPoint, arcs[(k + 1) % 6].startSketchPoint)
+
+
+def draw_bore(sketch, cx, cy, kind, dia_cm, folga_mm=0.0):
     """Desenha o furo. Hexagonal: ponta para cima (medida entre faces), círculos R0,4 nos vértices
     com círculos de alívio nos vértices."""
     P3 = adsk.core.Point3D.create
@@ -32,11 +69,21 @@ def draw_bore(sketch, cx, cy, kind, dia_cm):
         return P3(cx + x * 0.1, cy + y * 0.1, 0)
 
     if kind == 'Round':
-        sketch.sketchCurves.sketchCircles.addByCenterRadius(pt(0, 0), dia_cm / 2.0)
+        sketch.sketchCurves.sketchCircles.addByCenterRadius(pt(0, 0), (dia_cm + folga_mm / 10.0) / 2.0)
+        return
+    if kind == HUB:
+        circles = sketch.sketchCurves.sketchCircles
+        circles.addByCenterRadius(pt(0, 0), (HUB_CENTER_DIA_MM + max(folga_mm, 0.0)) / 20.0)
+        o = HUB_HOLE_OFFSET_MM
+        for x, y in ((o, o), (-o, o), (-o, -o), (o, -o)):
+            circles.addByCenterRadius(pt(x, y), (HUB_HOLE_DIA_MM + folga_mm) / 20.0)
+        return
+    if kind == REX:
+        _draw_rex(sketch, pt, folga_mm)
         return
     if kind not in BORE_HEX_AF_MM:
         return
-    af = BORE_HEX_AF_MM[kind]
+    af = BORE_HEX_AF_MM[kind] + folga_mm
     R = af / math.sqrt(3.0)
     r = BORE_RELIEF_DIA_MM / 2.0
     V = [(R * math.cos(math.radians(90 + 60 * k)), R * math.sin(math.radians(90 + 60 * k))) for k in range(6)]
@@ -169,7 +216,8 @@ def _bore_lines(inputs, m, z1, z2):
             if kind == 'No bore':
                 continue
             dia = inputs.itemById('boreDia' + n).value * 10.0
-            rb = bore_radius_cm(kind, dia / 10.0) * 10.0
+            fit = inputs.itemById('boreFit' + n).value * 10.0
+            rb = bore_radius_cm(kind, dia / 10.0, fit) * 10.0
             rmin = blank_min_radius(m, z, delta, Re, b, inputs.itemById(x_id).value, ha, c)
             line = 'Bore radius of the {0}: {1:.3f} mm'.format(titulo, rb)
             if rb >= rmin - 0.5:
@@ -190,6 +238,7 @@ class BevelInputChangedHandler(adsk.core.InputChangedEventHandler):
             if iid in ('boreType1', 'boreType2'):
                 n = iid[-1]
                 args.inputs.itemById('boreDia' + n).isVisible = (args.inputs.itemById(iid).selectedItem.name == 'Round')
+                args.inputs.itemById('boreFit' + n).isVisible = (args.inputs.itemById(iid).selectedItem.name != 'No bore')
         except:
             pass
         update_radii_info(args.inputs)
@@ -224,6 +273,7 @@ class BevelGearCommandCreatedHandler(adsk.core.CommandCreatedEventHandler):
                 for i, name in enumerate(BORE_ITEMS):
                     dd.listItems.add(name, i == 1)
                 inputs.addValueInput('boreDia' + n, 'Bore Diameter - ' + titulo, 'mm', adsk.core.ValueInput.createByReal(0.5))
+                inputs.addValueInput('boreFit' + n, 'Bore Clearance (+ loose, - tight) - ' + titulo, 'mm', adsk.core.ValueInput.createByReal(0.0))
 
             info = inputs.addTextBoxCommandInput('radiiInfo', 'Radii (mm)', '', 5, True)
             info.isFullWidth = True
@@ -264,8 +314,12 @@ class BevelGearCommandExecuteHandler(adsk.core.CommandEventHandler):
             ha_star = inputs.itemById('addendumFactor').value
             c_star = inputs.itemById('clearanceFactor').value
             root_fillet_r = inputs.itemById('rootFillet').value 
-            bore1 = (inputs.itemById('boreType1').selectedItem.name, inputs.itemById('boreDia1').value)
-            bore2 = (inputs.itemById('boreType2').selectedItem.name, inputs.itemById('boreDia2').value)
+            bore1 = (inputs.itemById('boreType1').selectedItem.name, inputs.itemById('boreDia1').value, inputs.itemById('boreFit1').value * 10.0)
+            bore2 = (inputs.itemById('boreType2').selectedItem.name, inputs.itemById('boreDia2').value, inputs.itemById('boreFit2').value * 10.0)
+
+            if any(k != 'No bore' and abs(v) > 2.0 for k, _, v in (bore1, bore2)):
+                ui.messageBox('Bore clearance must be between -2 and 2 mm.')
+                return
 
             # Calculate the pitch cone angles.
             delta1 = math.atan(z1 / z2)
@@ -278,28 +332,31 @@ class BevelGearCommandExecuteHandler(adsk.core.CommandEventHandler):
 
             # Create the parent component for the gear pair.
             mat_origin = adsk.core.Matrix3D.create()
-            occ_group = root_comp.occurrences.addNewComponent(mat_origin)
-            group_comp = occ_group.component
-            group_comp.name = "Bevel Gear Set (m={})".format(mod*10)
 
-            # Generate the pinion along -Z, with the mesh point flipped underneath.
-            mat_pinion = adsk.core.Matrix3D.create()
-            mat_pinion.setToRotation(math.pi, adsk.core.Vector3D.create(1,0,0), adsk.core.Point3D.create(0,0,0))
-            self.create_single_bevel_gear(group_comp, "Pinion (z={})".format(z1), mat_pinion, mod, z1, delta1, Re, b, alpha, x1, backlash, ha_star, c_star, root_fillet_r, bore1)
+            with rt_agrupar.Peca(design, "Bevel Gear Set (m={})".format(mod*10), pai=root_comp) as peca:
+                group_comp = peca.comp
+                # Generate the pinion along -Z, with the mesh point flipped underneath.
+                mat_pinion = adsk.core.Matrix3D.create()
+                mat_pinion.setToRotation(math.pi, adsk.core.Vector3D.create(1,0,0), adsk.core.Point3D.create(0,0,0))
+                self.create_single_bevel_gear(group_comp, "Pinion (z={})".format(z1), mat_pinion, mod, z1, delta1, Re, b, alpha, x1, backlash, ha_star, c_star, root_fillet_r, bore1)
 
-            # Rotate the gear 90 degrees so the axes meet at a right angle.
-            mat_gear = adsk.core.Matrix3D.create()
-            mat_gear.setToRotation(math.pi/2, adsk.core.Vector3D.create(0,1,0), adsk.core.Point3D.create(0,0,0))
-            self.create_single_bevel_gear(group_comp, "Gear (z={})".format(z2), mat_gear, mod, z2, delta2, Re, b, alpha, x2, backlash, ha_star, c_star, root_fillet_r, bore2)
+                # Rotate the gear 90 degrees so the axes meet at a right angle.
+                mat_gear = adsk.core.Matrix3D.create()
+                mat_gear.setToRotation(math.pi/2, adsk.core.Vector3D.create(0,1,0), adsk.core.Point3D.create(0,0,0))
+                self.create_single_bevel_gear(group_comp, "Gear (z={})".format(z2), mat_gear, mod, z2, delta2, Re, b, alpha, x2, backlash, ha_star, c_star, root_fillet_r, bore2)
 
         except:
             if adsk.core.Application.get().userInterface:
                 adsk.core.Application.get().userInterface.messageBox('Execute Failed:\n{}'.format(traceback.format_exc()))
 
-    def create_single_bevel_gear(self, parent_comp, name, transform, m, z, delta, Re, b, alpha, x, backlash, ha_star, c_star, rf, bore=('No bore', 0.0)):
-        occ = parent_comp.occurrences.addNewComponent(transform)
-        comp = occ.component
-        comp.name = name
+    def create_single_bevel_gear(self, parent_comp, name, transform, m, z, delta, Re, b, alpha, x, backlash, ha_star, c_star, rf, bore=('No bore', 0.0, 0.0)):
+        try:
+            comp = parent_comp.occurrences.addNewComponent(transform).component
+            comp.name = name
+            solta = False
+        except Exception:    # documento "Peça": cria no componente principal e move depois
+            comp, solta = parent_comp, True
+        n_esbocos, n_planos = comp.sketches.count, comp.constructionPlanes.count
 
         # Calculate the geometry.
         ha = m * (ha_star + x)
@@ -340,7 +397,7 @@ class BevelGearCommandExecuteHandler(adsk.core.CommandEventHandler):
         revolves = comp.features.revolveFeatures
         rev_input = revolves.createInput(prof_blank, comp.zConstructionAxis, adsk.fusion.FeatureOperations.NewBodyFeatureOperation)
         rev_input.setAngleExtent(False, adsk.core.ValueInput.createByReal(math.pi * 2))
-        revolves.add(rev_input)
+        body = revolves.add(rev_input).bodies.item(0)
 
         # ==========================================
         # 2. Create the cutter plane for the equivalent virtual gear.
@@ -444,8 +501,7 @@ class BevelGearCommandExecuteHandler(adsk.core.CommandEventHandler):
         loft_input.loftSections.add(apex_pt) 
         
         # Explicitly select the blank as the body to cut.
-        if comp.bRepBodies.count > 0:
-            loft_input.participantBodies = [comp.bRepBodies.item(0)]
+        loft_input.participantBodies = [body]
 
         loft_feat = lofts.add(loft_input)
 
@@ -465,27 +521,37 @@ class BevelGearCommandExecuteHandler(adsk.core.CommandEventHandler):
         # ==========================================
         # 5b. Furo central (corte passante ao longo do eixo).
         # ==========================================
-        bore_kind, bore_dia = bore
+        bore_kind, bore_dia, bore_fit = bore
         if bore_kind != 'No bore':
             rmin = blank_min_radius(m, z, delta, Re, b, x, ha_star, c_star)
-            if bore_kind == 'Round' and bore_dia <= 0.0001:
+            if bore_kind == 'Round' and bore_dia + bore_fit / 10.0 <= 0.05:
                 adsk.core.Application.get().userInterface.messageBox('Invalid bore diameter on "{}"; created without bore.'.format(name))
-            elif bore_radius_cm(bore_kind, bore_dia) >= rmin - 0.05:
+            elif bore_radius_cm(bore_kind, bore_dia, bore_fit) >= rmin - 0.05:
                 adsk.core.Application.get().userInterface.messageBox('The bore is too large for "{}" (wall material must remain). Created without bore.'.format(name))
             else:
                 sk_bore = comp.sketches.add(comp.xYConstructionPlane)
                 sk_bore.name = 'Bore'
-                draw_bore(sk_bore, 0.0, 0.0, bore_kind, bore_dia)
+                draw_bore(sk_bore, 0.0, 0.0, bore_kind, bore_dia, bore_fit)
                 if sk_bore.profiles.count > 0:
-                    cut_in = comp.features.extrudeFeatures.createInput(sk_bore.profiles.item(0), adsk.fusion.FeatureOperations.CutFeatureOperation)
-                    cut_in.setAllExtent(adsk.fusion.ExtentDirections.SymmetricExtentDirection)
+                    perfis = adsk.core.ObjectCollection.create()    # o Hub tem vários furos
+                    for i in range(sk_bore.profiles.count):
+                        perfis.add(sk_bore.profiles.item(i))
+                    cut_in = comp.features.extrudeFeatures.createInput(perfis, adsk.fusion.FeatureOperations.CutFeatureOperation)
+                    cut_in.setSymmetricExtent(adsk.core.ValueInput.createByReal(2 * Re + 1), False)
+                    cut_in.participantBodies = [body]
                     comp.features.extrudeFeatures.add(cut_in)
 
         # ==========================================
         # 6. Hide the sketches and construction planes.
         # ==========================================
-        for sk in comp.sketches:
-            sk.isLightBulbOn = False  # Hide the sketch.
-            
-        for plane in comp.constructionPlanes:
-            plane.isLightBulbOn = False  # Hide the construction plane.
+        for i in range(n_esbocos, comp.sketches.count):
+            comp.sketches.item(i).isLightBulbOn = False
+        for i in range(n_planos, comp.constructionPlanes.count):
+            comp.constructionPlanes.item(i).isLightBulbOn = False
+        if solta:
+            body.name = name
+            corpos = adsk.core.ObjectCollection.create()
+            corpos.add(body)
+            mover = comp.features.moveFeatures.createInput2(corpos)
+            mover.defineAsFreeMove(transform)
+            comp.features.moveFeatures.add(mover)

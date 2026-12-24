@@ -7,7 +7,7 @@ All lengths are in **mm**. Parts are created at the **origin, on the XY plane**;
 ## How to open a tool
 
 1. **Solid** tab → **EasyCad** button (Robotech logo).
-2. Tick the tool in the list and click **Open**.
+2. In the window on the right, click the picture of the tool.
 3. Fill in the fields and click **OK**.
 
 ## Spur Gear
@@ -22,7 +22,7 @@ All lengths are in **mm**. Parts are created at the **origin, on the XY plane**;
 | Addendum Coef. (ha*) / Root Clearance (c*) | Tooth height above and below the pitch circle |
 | Root Fillet (Rf) / Tip Fillet (Rt) | Roundings |
 | Thickness | Gear width (0 creates only the sketch) |
-| Center Bore | No bore, Round (free diameter), Hexagonal 5 mm or Hexagonal 7 mm |
+| Center Bore | See the **Bores** section (with **bore fit**) |
 
 **Center distance** of a pair: `m × (z1 + z2) / 2`.
 
@@ -53,9 +53,58 @@ Flange: 1.5 mm thick on each side, outer Ø of the pulley + 4 mm, with a 1.3 mm 
 
 **XL** profile: 5.08 mm pitch, trapezoidal groove. Dimensions are nominal reference values; check them against your belt's drawing.
 
-## Hexagonal bore
+## Bores
 
-Hexagon of 5 or 7 mm **across flats**, pointing up, with a Ø0.8 mm circle on each vertex. The bore must fit inside the root of the part: the window warns you if it is too large.
+| Bore | Size |
+| --- | --- |
+| Round | The diameter you type |
+| Hexagonal 5 mm, 7 mm, 3/8", 1/2" | **Across flats**, pointing up, Ø0.8 mm circle on each corner |
+| REX 8 mm | 7 mm hex across flats with corners on an 8 mm circle |
+| Hub goBILDA | 14 mm center + four 4.15 mm holes on a 16 mm square |
+
+The bore must fit inside the root of the part; the dialog warns you if it is too large.
+
+### Bore fit
+
+- Positive makes the bore looser; negative makes it tighter. Limit: -2 to +2 mm.
+- It applies to the whole diameter (or across flats), **not** per side.
+- **Thread:** on the Hub pattern, -0.85 mm makes the four holes 3.3 mm so an M4 screw cuts its own thread. The 14 mm center does not shrink. The thread is not modeled.
+- Every printer differs: print a test part first.
+
+## Belt generator
+
+Creates the belt in the shape it takes when mounted on two pulleys.
+
+| Field | What it is for |
+| --- | --- |
+| Profile | GT2 2 mm, GT2 3 mm, HTD 3M, HTD 5M or XL |
+| Pulley 1 and 2 teeth | 10 to 200 |
+| Belt teeth | Up to 400. If too short for the pulleys, the dialog shows the minimum |
+| Belt width | Default 9 mm; minimum 2 mm. 0 creates only the sketch |
+
+The dialog shows the **center distance** while you type.
+
+## Custom belt (TPU)
+
+Round toothed ring for TPU printing.
+
+| Field | What it is for |
+| --- | --- |
+| Profile | Same as the generator |
+| Belt teeth | 20 to 400 |
+| Width | Default 9 mm; minimum 2 mm |
+| Tooth clearance | Thins the teeth to fit the pulley (default 0.15 mm) |
+
+## Center distance
+
+Choose the system, drive type, part and teeth. Whole numbers from 8 to 500.
+
+| System | Gear | Belt | Chain |
+| --- | --- | --- | --- |
+| REV (FTC) | MOD 0.75 (plastic) and 0.8 (metal) | GT2 3 mm | #25 |
+| REV (FRC) | 20DP | HTD 5M, GT2 3 mm, RT25 (0.25 in) | #25 and #35 |
+| goBILDA | MOD 0.8 | HTD 5M, HTD 3M, GT2 2 mm | 8 mm |
+| Custom | | XL (5.08 mm) | |
 
 ## Worm Gear
 

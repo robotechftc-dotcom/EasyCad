@@ -335,7 +335,7 @@ def make_cells(box, config, custom_seeds=(), cancel=None):
                 cell = [(x + radius * math.cos(math.radians(30 + k * 60)),
                          y + radius * math.sin(math.radians(30 + k * 60))) for k in range(6)]
             elif pattern == "circle":
-                cell = g.decode(g.disk((x, y), pitch / 2, config.tolerance))
+                cell = g.decode(g.disk((x, y), pitch / 2, min(config.tolerance, 0.002)))
             elif pattern == "triangle":
                 # Two equilateral triangles tile each parallelogram of the triangular grid.
                 a, b = (x, y), (x + pitch, y)

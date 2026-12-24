@@ -4,27 +4,64 @@
 
 import adsk.core, adsk.fusion, adsk.cam, traceback
 import math
+import rt_agrupar
 
 # Keep event handler references alive.
 _handlers = []
 
 # ---- Furos (redondo / hexagonal com círculos nos vértices) ----
-BORE_ITEMS = ['No bore', 'Round', 'Hexagonal 5 mm', 'Hexagonal 7 mm']
-BORE_HEX_AF_MM = {'Hexagonal 5 mm': 5.0, 'Hexagonal 7 mm': 7.0}
+HUB = 'Hub goBILDA'
+REX = 'REX 8 mm'        # eixo goBILDA: redondo de 8 mm cortado por um sextavado de 7 mm
+HUB_CENTER_DIA_MM = 14.0     # furo central
+HUB_HOLE_DIA_MM = 4.15       # 4 furos dos parafusos
+HUB_HOLE_OFFSET_MM = 8.0     # quadrado de 16 x 16 mm (11,314 mm do centro)
+HUB_RADIUS_MM = math.hypot(HUB_HOLE_OFFSET_MM, HUB_HOLE_OFFSET_MM) + HUB_HOLE_DIA_MM / 2.0
+BORE_ITEMS = ['No bore', 'Round', 'Hexagonal 5 mm', 'Hexagonal 7 mm', 'Hexagonal 3/8"', 'Hexagonal 1/2"', REX, HUB]
+BORE_HEX_AF_MM = {'Hexagonal 5 mm': 5.0, 'Hexagonal 7 mm': 7.0, 'Hexagonal 3/8"': 9.525, 'Hexagonal 1/2"': 12.7}
 BORE_RELIEF_DIA_MM = 0.8
 
 
-def bore_radius_cm(kind, dia_cm):
+def bore_radius_cm(kind, dia_cm, folga_mm=0.0):
     """Maior raio (cm) ocupado pelo furo, a partir do centro."""
     if kind == 'Round':
-        return dia_cm / 2.0
+        return (dia_cm + folga_mm / 10.0) / 2.0
     if kind in BORE_HEX_AF_MM:
-        af = BORE_HEX_AF_MM[kind] / 10.0
+        af = (BORE_HEX_AF_MM[kind] + folga_mm) / 10.0
         return af / math.sqrt(3.0) + BORE_RELIEF_DIA_MM / 20.0
+    if kind == REX:
+        return (8.0 + folga_mm) / 20.0
+    if kind == HUB:
+        return (HUB_RADIUS_MM + folga_mm / 2.0) / 10.0
     return 0.0
 
 
-def draw_bore(sketch, cx, cy, kind, dia_cm):
+def _draw_rex(sketch, pt, folga_mm=0.0):
+    """Perfil REX: 6 faces planas (7 mm entre faces) com os cantos arredondados em 8 mm."""
+    R, flat = 4.0 + folga_mm / 2.0, 3.5 + folga_mm / 2.0
+    if flat <= R * math.cos(math.radians(30)):    # folga bem negativa: os cantos redondos somem, vira hexágono
+        rv = flat / math.cos(math.radians(30))
+        v = [(rv * math.cos(math.radians(60 * k + 30)), rv * math.sin(math.radians(60 * k + 30))) for k in range(6)]
+        lines = sketch.sketchCurves.sketchLines
+        first = lines.addByTwoPoints(pt(*v[0]), pt(*v[1]))
+        last = first
+        for k in range(2, 6):
+            last = lines.addByTwoPoints(last.endSketchPoint, pt(*v[k]))
+        lines.addByTwoPoints(last.endSketchPoint, first.startSketchPoint)
+        return
+    half = math.degrees(math.acos(flat / R))      # meia abertura de cada face plana
+    arcs = []
+    for k in range(6):
+        a0, a1 = math.radians(60 * k + half), math.radians(60 * k + 60 - half)
+        mid = math.radians(60 * k + 30)
+        arcs.append(sketch.sketchCurves.sketchArcs.addByThreePoints(
+            pt(R * math.cos(a0), R * math.sin(a0)), pt(R * math.cos(mid), R * math.sin(mid)),
+            pt(R * math.cos(a1), R * math.sin(a1))))
+    for k in range(6):
+        sketch.sketchCurves.sketchLines.addByTwoPoints(
+            arcs[k].endSketchPoint, arcs[(k + 1) % 6].startSketchPoint)
+
+
+def draw_bore(sketch, cx, cy, kind, dia_cm, folga_mm=0.0):
     """Desenha o furo. Hexagonal: ponta para cima (medida entre faces), círculos R0,4 nos vértices
     com círculos de alívio nos vértices."""
     P3 = adsk.core.Point3D.create
@@ -32,11 +69,21 @@ def draw_bore(sketch, cx, cy, kind, dia_cm):
         return P3(cx + x * 0.1, cy + y * 0.1, 0)
 
     if kind == 'Round':
-        sketch.sketchCurves.sketchCircles.addByCenterRadius(pt(0, 0), dia_cm / 2.0)
+        sketch.sketchCurves.sketchCircles.addByCenterRadius(pt(0, 0), (dia_cm + folga_mm / 10.0) / 2.0)
+        return
+    if kind == HUB:
+        circles = sketch.sketchCurves.sketchCircles
+        circles.addByCenterRadius(pt(0, 0), (HUB_CENTER_DIA_MM + max(folga_mm, 0.0)) / 20.0)
+        o = HUB_HOLE_OFFSET_MM
+        for x, y in ((o, o), (-o, o), (-o, -o), (o, -o)):
+            circles.addByCenterRadius(pt(x, y), (HUB_HOLE_DIA_MM + folga_mm) / 20.0)
+        return
+    if kind == REX:
+        _draw_rex(sketch, pt, folga_mm)
         return
     if kind not in BORE_HEX_AF_MM:
         return
-    af = BORE_HEX_AF_MM[kind]
+    af = BORE_HEX_AF_MM[kind] + folga_mm
     R = af / math.sqrt(3.0)
     r = BORE_RELIEF_DIA_MM / 2.0
     V = [(R * math.cos(math.radians(90 + 60 * k)), R * math.sin(math.radians(90 + 60 * k))) for k in range(6)]
@@ -157,6 +204,7 @@ class GearCommandCreatedHandler(adsk.core.CommandCreatedEventHandler):
             for i, name in enumerate(BORE_ITEMS):
                 dd.listItems.add(name, i == 1)
             inputs.addValueInput('boreDia', 'Bore Diameter', 'mm', adsk.core.ValueInput.createByReal(0.5))
+            inputs.addValueInput('boreFit', 'Bore Clearance (+ loose, - tight)', 'mm', adsk.core.ValueInput.createByReal(0.0))
 
             info = inputs.addTextBoxCommandInput('radiiInfo', 'Radii (mm)', '', 5, True)
             info.isFullWidth = True
@@ -197,11 +245,12 @@ def update_radii_info(inputs):
         rr = rp - m * (ha + c - x)
         kind = inputs.itemById('boreType').selectedItem.name
         dia = inputs.itemById('boreDia').value * 10.0
+        fit = inputs.itemById('boreFit').value * 10.0
         lines = ['Pitch radius: {0:.3f} mm  (Ø {1:.3f})'.format(rp, 2 * rp),
                  'Outside radius (tip): {0:.3f} mm  (Ø {1:.3f})'.format(rt, 2 * rt),
                  'Root radius: {0:.3f} mm  (Ø {1:.3f})'.format(rr, 2 * rr)]
         if kind != 'No bore':
-            rb = bore_radius_cm(kind, dia / 10.0) * 10.0
+            rb = bore_radius_cm(kind, dia / 10.0, fit) * 10.0
             lines.append('Bore radius: {0:.3f} mm'.format(rb))
             if rb >= rr - 0.5:
                 lines.append('WARNING: bore too large for this gear.')
@@ -219,6 +268,7 @@ class GearInputChangedHandler(adsk.core.InputChangedEventHandler):
             inputs = args.inputs
             if args.input.id == 'boreType':
                 inputs.itemById('boreDia').isVisible = (inputs.itemById('boreType').selectedItem.name == 'Round')
+                inputs.itemById('boreFit').isVisible = (inputs.itemById('boreType').selectedItem.name != 'No bore')
             update_radii_info(inputs)
         except:
             pass
@@ -254,57 +304,63 @@ class GearCommandExecuteHandler(adsk.core.CommandEventHandler):
             thickness = inputs.itemById('thickness').value
             bore_kind = inputs.itemById('boreType').selectedItem.name
             bore_dia = inputs.itemById('boreDia').value
+            bore_fit = inputs.itemById('boreFit').value * 10.0
+            if bore_kind != 'No bore' and abs(bore_fit) > 2.0:
+                ui.messageBox('Bore clearance must be between -2 and 2 mm.')
+                return
 
             comp = design.activeComponent
             r_root = (mod * z) / 2.0 - mod * (ha_star + c_star - x)
             if bore_kind != 'No bore':
-                if bore_kind == 'Round' and bore_dia <= 0.0001:
+                if bore_kind == 'Round' and bore_dia + bore_fit / 10.0 <= 0.05:
                     ui.messageBox('Invalid bore diameter; the gear will be created without a bore.')
                     bore_kind = 'No bore'
-                elif bore_radius_cm(bore_kind, bore_dia) >= r_root - 0.05:
+                elif bore_radius_cm(bore_kind, bore_dia, bore_fit) >= r_root - 0.05:
                     ui.messageBox('The bore is too large for this gear (wall material must remain at the tooth root). The gear will be created without a bore.')
                     bore_kind = 'No bore'
 
-            if self.herringbone:
-                self.build_herringbone(comp, ui, inputs, mod, z, alpha, x, backlash, ha_star, c_star,
-                                       root_fillet_r, tip_fillet_r, thickness, bore_kind, bore_dia)
+            nome = ('Herringbone Gear z={}' if self.herringbone else 'Spur Gear z={}').format(z)
+            with rt_agrupar.Peca(design, nome) as peca:
+                comp = peca.comp
+                if self.herringbone:
+                    self.build_herringbone(comp, ui, inputs, mod, z, alpha, x, backlash, ha_star, c_star,
+                                           root_fillet_r, tip_fillet_r, thickness, bore_kind, bore_dia, bore_fit)
+                    return
+
+                # --- Novo esboço no plano XY, centro na origem ---
+                sketch = comp.sketches.add(comp.xYConstructionPlane)
+                sketch.name = 'Spur Gear z={}'.format(z)
+                center_geo = adsk.core.Point3D.create(0, 0, 0)
+
+                self.draw_gear(sketch, center_geo, mod, z, alpha, x, backlash, ha_star, c_star, root_fillet_r, tip_fillet_r)
+
+                # Furo central no mesmo esboço (vira anel na extrusão).
+                if bore_kind != 'No bore':
+                    draw_bore(sketch, 0.0, 0.0, bore_kind, bore_dia, bore_fit)
+
+                # --- Extrude the gear body ---
+                if thickness > 0.0001:
+                    best = largest_profile(sketch)
+                    if best is None:
+                        ui.messageBox('The sketch was created but did not form a closed profile to extrude.')
+                    else:
+                        ext_in = comp.features.extrudeFeatures.createInput(best, adsk.fusion.FeatureOperations.NewBodyFeatureOperation)
+                        ext_in.setDistanceExtent(False, adsk.core.ValueInput.createByReal(thickness))
+                        feat = comp.features.extrudeFeatures.add(ext_in)
+                        try:
+                            feat.bodies.item(0).name = 'Spur Gear z={}'.format(z)
+                        except:
+                            pass
+                    sketch.isLightBulbOn = False
+
                 return
-
-            # --- Novo esboço no plano XY, centro na origem ---
-            sketch = comp.sketches.add(comp.xYConstructionPlane)
-            sketch.name = 'Spur Gear z={}'.format(z)
-            center_geo = adsk.core.Point3D.create(0, 0, 0)
-
-            self.draw_gear(sketch, center_geo, mod, z, alpha, x, backlash, ha_star, c_star, root_fillet_r, tip_fillet_r)
-
-            # Furo central no mesmo esboço (vira anel na extrusão).
-            if bore_kind != 'No bore':
-                draw_bore(sketch, 0.0, 0.0, bore_kind, bore_dia)
-
-            # --- Extrude the gear body ---
-            if thickness > 0.0001:
-                best = largest_profile(sketch)
-                if best is None:
-                    ui.messageBox('The sketch was created but did not form a closed profile to extrude.')
-                else:
-                    ext_in = comp.features.extrudeFeatures.createInput(best, adsk.fusion.FeatureOperations.NewBodyFeatureOperation)
-                    ext_in.setDistanceExtent(False, adsk.core.ValueInput.createByReal(thickness))
-                    feat = comp.features.extrudeFeatures.add(ext_in)
-                    try:
-                        feat.bodies.item(0).name = 'Spur Gear z={}'.format(z)
-                    except:
-                        pass
-                sketch.isLightBulbOn = False
-
-            return
-
 
         except:
             if adsk.core.Application.get().userInterface:
                 adsk.core.Application.get().userInterface.messageBox('Execute Failed:\n{}'.format(traceback.format_exc()))
 
     def build_herringbone(self, comp, ui, inputs, mod, z, alpha, x, backlash, ha_star, c_star,
-                          root_fillet_r, tip_fillet_r, thickness, bore_kind, bore_dia):
+                          root_fillet_r, tip_fillet_r, thickness, bore_kind, bore_dia, bore_fit=0.0):
         """Espinha de peixe: metade inferior por varredura com torção (twist) ao longo de uma
         reta no eixo Z, e a metade superior por espelho no plano do meio. Poucos esboços:
         perfil, trajetória (e furo, se houver) + 1 plano de espelho."""
@@ -369,9 +425,11 @@ class GearCommandExecuteHandler(adsk.core.CommandEventHandler):
         if bore_kind != 'No bore':
             sk_bore = comp.sketches.add(comp.xYConstructionPlane)
             sk_bore.name = 'Bore'
-            draw_bore(sk_bore, 0.0, 0.0, bore_kind, bore_dia)
-            bprof = largest_profile(sk_bore)
-            if bprof is None:
+            draw_bore(sk_bore, 0.0, 0.0, bore_kind, bore_dia, bore_fit)
+            bprof = adsk.core.ObjectCollection.create()    # o Hub tem vários furos
+            for i in range(sk_bore.profiles.count):
+                bprof.add(sk_bore.profiles.item(i))
+            if bprof.count == 0:
                 ui.messageBox('The bore was drawn but did not form a closed profile for the cut.')
             else:
                 cut_in = comp.features.extrudeFeatures.createInput(bprof, adsk.fusion.FeatureOperations.CutFeatureOperation)

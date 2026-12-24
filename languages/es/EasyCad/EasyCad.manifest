@@ -6,7 +6,7 @@
     "description": {
         "": "EasyCad, el kit de herramientas de Robotech: engranajes cilíndricos, espina de pescado y cónicos, sinfín y corona, poleas sincronizadoras y celosía de aligeramiento, en un único menú."
     },
-    "version": "1.0.0",
+    "version": "1.1.0",
     "runOnStartup": true,
     "supportedOS": "windows",
     "editEnabled": true

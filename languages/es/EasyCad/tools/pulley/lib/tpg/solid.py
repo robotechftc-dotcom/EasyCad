@@ -18,7 +18,7 @@ FLANGE_CHAMFER_MM = 1.3       # chanfro interno na borda externa de cada flange
 def _expected_area_mm2(res, opts):
     pts = G.sample_chain(G.closed_chain(res), 0.01)
     area = abs(G.polygon_area(pts))
-    return area - BORE.bore_area_mm2(opts.get('bore_kind'), opts.get('bore_dia_mm', 0.0))
+    return area - BORE.bore_area_mm2(opts.get('bore_kind'), opts.get('bore_dia_mm', 0.0), opts.get('bore_fit_mm', 0.0))
 
 
 def _pick_profile(sketch, target_mm2):
@@ -68,8 +68,8 @@ def build_solid(component, out, res, opts):
         fs.sketchCurves.sketchCircles.addByCenterRadius(c, r_cm)
         kind = opts.get('bore_kind')
         if kind and kind != 'Sin agujero':
-            BORE.draw_bore(fs, c.x / MM, c.y / MM, kind, opts.get('bore_dia_mm', 0.0))
-        fl_target = math.pi * (r_cm / MM) ** 2 - BORE.bore_area_mm2(kind, opts.get('bore_dia_mm', 0.0))
+            BORE.draw_bore(fs, c.x / MM, c.y / MM, kind, opts.get('bore_dia_mm', 0.0), opts.get('bore_fit_mm', 0.0))
+        fl_target = math.pi * (r_cm / MM) ** 2 - BORE.bore_area_mm2(kind, opts.get('bore_dia_mm', 0.0), opts.get('bore_fit_mm', 0.0))
         fprof = _pick_profile(fs, fl_target)
         if fprof is None:
             msgs.append('No se pudieron crear los rebordes.')

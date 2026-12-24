@@ -50,6 +50,7 @@ ID_RADII = 'pulley_radii'
 ID_HEIGHT = 'pulley_height'
 ID_BORE = 'bore_type'
 ID_BORE_DIA = 'bore_dia'
+ID_BORE_FIT = 'bore_fit'
 ID_FLANGE = 'flange'
 ID_SKETCH_NAME = 'sketch_name'
 ID_REPLACE = 'replace'
@@ -199,6 +200,9 @@ class Dialog(object):
         self.el[ID_BORE_DIA] = inp.addValueInput(
             ID_BORE_DIA, 'Diâmetro do Furo', 'mm',
             adsk.core.ValueInput.createByString('5 mm'))
+        self.el[ID_BORE_FIT] = inp.addValueInput(
+            ID_BORE_FIT, 'Folga do Furo (+ solta, - aperta)', 'mm',
+            adsk.core.ValueInput.createByString('0 mm'))
         self.el[ID_FLANGE] = inp.addBoolValueInput(
             ID_FLANGE, 'Com borda (flange) nos dois lados', True, '', False)
 
@@ -429,6 +433,7 @@ class Dialog(object):
             'height_mm': self.el[ID_HEIGHT].value * 10.0,
             'bore_kind': self.current_bore(),
             'bore_dia_mm': self.el[ID_BORE_DIA].value * 10.0,
+            'bore_fit_mm': self.el[ID_BORE_FIT].value * 10.0,
             'flange': self.el[ID_FLANGE].value,
             'sketch_name': self.el[ID_SKETCH_NAME].value,
             'replace': self.el[ID_REPLACE].value,
@@ -548,6 +553,7 @@ class Dialog(object):
         gt_mode = fid == 'GT'
         chain_mode = fid in ('GT', 'XL')
         self.el[ID_BORE_DIA].isVisible = (self.current_bore() == 'Redondo')
+        self.el[ID_BORE_FIT].isVisible = (self.current_bore() != 'Sem furo')
         fixed_count = self.el[ID_GT_SAMPLING].listItems.item(1).isSelected
         for input_id in (ID_GT_SAMPLING, ID_GT_SAMPLES, ID_GT_TOLERANCE, ID_GT_HINT):
             self.el[input_id].isVisible = gt_mode
@@ -621,7 +627,7 @@ class Dialog(object):
                 lines.append('Raio do flange: {0:.3f} mm  (Ø {1:.3f})'.format(rf, 2 * rf))
             kind = self.current_bore()
             if kind != 'Sem furo':
-                rb = BORE.bore_radius_mm(kind, self.el[ID_BORE_DIA].value * 10.0)
+                rb = BORE.bore_radius_mm(kind, self.el[ID_BORE_DIA].value * 10.0, self.el[ID_BORE_FIT].value * 10.0)
                 lines.append('Raio do furo: {0:.3f} mm'.format(rb))
         except Exception:
             pass
@@ -764,9 +770,12 @@ class Dialog(object):
         kind = p.get('bore_kind')
         if kind and kind != 'Sem furo':
             dia = p.get('bore_dia_mm', 0.0)
-            if kind == 'Redondo' and dia <= 0:
+            fit = p.get('bore_fit_mm', 0.0)
+            if abs(fit) > 2.0:
+                return False, 'A folga do furo deve ficar entre -2 e 2 mm.'
+            if kind == 'Redondo' and dia + fit <= 0.5:
                 return False, 'O diâmetro do furo deve ser maior que 0.'
-            if BORE.bore_radius_mm(kind, dia) >= res.groove_lowest - 1.0:
+            if BORE.bore_radius_mm(kind, dia, fit) >= res.groove_lowest - 1.0:
                 return False, ('O furo é grande demais para esta polia (precisa sobrar parede abaixo do fundo do canal, '
                                'Ø de raiz = {0:.2f} mm). Aumente os dentes ou reduza o furo.'.format(res.root_diameter))
         return True, ''

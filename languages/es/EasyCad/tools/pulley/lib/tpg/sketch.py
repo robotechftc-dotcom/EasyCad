@@ -481,7 +481,7 @@ def build(component, result, opts):
             # Furo central no mesmo esboço (vira anel na extrusão).
             bore_kind = opts.get('bore_kind')
             if bore_kind and bore_kind != 'Sin agujero':
-                BORE.draw_bore(sketch, cx, cy, bore_kind, opts.get('bore_dia_mm', 0.0))
+                BORE.draw_bore(sketch, cx, cy, bore_kind, opts.get('bore_dia_mm', 0.0), opts.get('bore_fit_mm', 0.0))
 
             # User geometry in an existing sketch must remain editable.
             fixed_spline_type = getattr(adsk.fusion, 'SketchFixedSpline', ())

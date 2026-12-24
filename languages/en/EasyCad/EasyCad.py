@@ -147,13 +147,56 @@ def _add_lattice(ui, menu):
     _registered.append(("EasyCad_Lattice", command))
 
 
+# ---------------------------------------------------------------------------
+# Correias e calculadora
+# ---------------------------------------------------------------------------
+def _add_belts(ui, menu):
+    belt = _load_module("rt_belt", os.path.join(TOOLS_DIR, "belt", "belt.py"))
+    for cmd_id, name, tip, flat in (("EasyCad_Belt", "Belt generator", "Creates the 3D belt around two pulleys.", True),
+                                    ("EasyCad_BeltTPU", "Custom belt (TPU)", "Round solid belt for TPU printing.", False)):
+        cmd = _fresh_command(ui, cmd_id, name, tip, RES_DIR)
+        belt.register(cmd, flat)
+        menu.controls.addCommand(cmd)
+        _registered.append((cmd_id, None))
+
+
+class _CalcCreated(adsk.core.CommandCreatedEventHandler):
+    def notify(self, args):
+        show = _CalcShow()
+        args.command.execute.add(show)
+        _handlers.append(show)
+
+
+class _CalcShow(adsk.core.CommandEventHandler):
+    def notify(self, args):
+        ui = adsk.core.Application.get().userInterface
+        old = ui.palettes.itemById(CALC_PALETTE_ID)
+        if old:
+            old.deleteMe()
+        page = os.path.join(RES_DIR, _launcher_page().replace("launcher", "calc")).replace("\\", "/")
+        palette = ui.palettes.add(CALC_PALETTE_ID, "Center distance", page, True, True, True, 260, 520, True)
+        palette.dockingState = adsk.core.PaletteDockingStates.PaletteDockStateRight
+
+
+def _add_calc(ui, menu):
+    cmd = _fresh_command(ui, "EasyCad_Calc", "Center distance", "Center distance calculator for REV and goBILDA.", RES_DIR)
+    created = _CalcCreated()
+    cmd.commandCreated.add(created)
+    _handlers.append(created)
+    menu.controls.addCommand(cmd)
+    _registered.append(("EasyCad_Calc", None))
+
+
 TOOL_LABELS = [
     ("EasyCad_Spur", "Spur Gear"),
     ("EasyCad_Herringbone", "Herringbone Gear"),
     ("EasyCad_Bevel", "Bevel Gear (90°)"),
     ("ParametricWormGearGeneratorCmd", "Worm Gear"),
     ("TimingPulleyGenerator_Create", "Timing Pulley"),
+    ("EasyCad_Belt", "Belt generator"),
+    ("EasyCad_BeltTPU", "Custom belt (TPU)"),
     ("EasyCad_Lattice", "Lightening Lattice"),
+    ("EasyCad_Calc", "Center distance"),
 ]
 
 TOOLS = [
@@ -163,6 +206,8 @@ TOOLS = [
     ("Worm Gear", _add_worm),
     ("Timing Pulley", _add_pulley),
     ("Lightening Lattice", _add_lattice),
+    ("Belt generator", _add_belts),
+    ("Center distance", _add_calc),
 ]
 
 
@@ -173,6 +218,8 @@ TOOLS = [
 
 LAUNCHER_ID = "EasyCad_Launcher"
 LAUNCH_EVENT = "EasyCad_LaunchEvent"
+PALETTE_ID = "EasyCad_Palette"
+CALC_PALETTE_ID = "EasyCad_CalcPalette"
 _launch_event = None
 
 
@@ -191,50 +238,61 @@ class _LaunchHandler(adsk.core.CustomEventHandler):
 class _LauncherCreated(adsk.core.CommandCreatedEventHandler):
     def notify(self, args):
         try:
-            cmd = args.command
-            cmd.okButtonText = "Abrir"
-            cmd.cancelButtonText = "Fechar"
-            group = cmd.commandInputs.addRadioButtonGroupCommandInput("rt_tool", "Choose the tool")
-            for cmd_id, label in _launcher_items:
-                group.listItems.add(label, False)
-            changed = _LauncherChanged()
-            cmd.inputChanged.add(changed)
-            destroyed = _LauncherDestroyed()
-            cmd.destroy.add(destroyed)
-            _handlers.extend([changed, destroyed])
-            _launcher_state["choice"] = None
+            show = _LauncherShow()
+            args.command.execute.add(show)
+            _handlers.append(show)
         except Exception:
             _log("Failed to build the selector:\n{0}".format(traceback.format_exc()))
 
 
-class _LauncherChanged(adsk.core.InputChangedEventHandler):
+class _LauncherShow(adsk.core.CommandEventHandler):
+    """Abre a janela (HTML) com as fotos; clicar numa foto abre a ferramenta."""
+
     def notify(self, args):
         try:
-            if args.input.id != "rt_tool":
+            ui = adsk.core.Application.get().userInterface
+            _delete_palette(ui)
+            page = os.path.join(RES_DIR, _launcher_page()).replace("\\", "/")
+            palette = ui.palettes.add(PALETTE_ID, MENU_NAME, page, True, True, True, 230, 520, True)
+            palette.dockingState = adsk.core.PaletteDockingStates.PaletteDockStateRight
+            clicked = _PaletteClicked()
+            palette.incomingFromHTML.add(clicked)
+            _handlers.append(clicked)
+        except Exception:
+            _log("Failed to build the selector:\n{0}".format(traceback.format_exc()))
+
+
+class _PaletteClicked(adsk.core.HTMLEventHandler):
+    def notify(self, args):
+        try:
+            event = adsk.core.HTMLEventArgs.cast(args)
+            if event.action != "abrir":
                 return
-            group = adsk.core.RadioButtonGroupCommandInput.cast(args.input)
-            for i in range(group.listItems.count):
-                if group.listItems.item(i).isSelected:
-                    _launcher_state["choice"] = _launcher_items[i][0]
-            if _launcher_state["choice"]:
-                args.firingEvent.sender.doExecute(True)   # fecha a janela e abre a ferramenta
+            app = adsk.core.Application.get()
+            palette = app.userInterface.palettes.itemById(PALETTE_ID)
+            if palette:
+                palette.isVisible = False
+            app.fireCustomEvent(LAUNCH_EVENT, event.data)
         except Exception:
             _log("Failed to select the tool:\n{0}".format(traceback.format_exc()))
 
 
-class _LauncherDestroyed(adsk.core.CommandEventHandler):
-    def notify(self, args):
-        try:
-            choice = _launcher_state.get("choice")
-            _launcher_state["choice"] = None
-            if choice:
-                adsk.core.Application.get().fireCustomEvent(LAUNCH_EVENT, choice)
-        except Exception:
-            _log("Failed to open the tool:\n{0}".format(traceback.format_exc()))
+def _launcher_page():
+    """Página da janela com o mesmo tom do tema do Fusion (2 = azul escuro, 3 = cinza escuro)."""
+    try:
+        theme = adsk.core.Application.get().preferences.generalPreferences.activeUserInterfaceTheme
+    except Exception:
+        theme = 0
+    return {2: "launcher-escuro.html", 3: "launcher-cinza.html"}.get(theme, "launcher.html")
+
+
+def _delete_palette(ui):
+    palette = ui.palettes.itemById(PALETTE_ID)
+    if palette:
+        palette.deleteMe()
 
 
 _launcher_items = []
-_launcher_state = {"choice": None}
 
 
 def _build_launcher(ui, panel):
@@ -299,6 +357,7 @@ def run(context):
         if old:
             old.deleteMe()
         menu = panel.controls.addDropDown(MENU_NAME, RES_DIR, MENU_ID)
+        _load_module("rt_agrupar", os.path.join(TOOLS_DIR, "agrupar.py"))
         for label, adder in TOOLS:
             try:
                 adder(ui, menu)
@@ -338,6 +397,9 @@ def stop(context):
     try:
         app = adsk.core.Application.get()
         ui = app.userInterface
+        _delete_palette(ui)
+        if ui.palettes.itemById(CALC_PALETTE_ID):
+            ui.palettes.itemById(CALC_PALETTE_ID).deleteMe()
 
         panel = _get_panel(ui, False)
         if panel:

@@ -8,6 +8,7 @@ Based on GB/T 10085-2018.
 import sys
 import os
 import math
+import rt_agrupar
 import traceback
 import importlib
 
@@ -670,255 +671,257 @@ class WormGearCommandExecuteHandler(adsk.core.CommandEventHandler):
             def _fail_detail():
                 return new_component_failed[1] if len(new_component_failed) > 1 else "Desconhecido"
 
-            # Build an assembly or a single part according to the selected output.
-            if is_multi_part:
-                # 2. Place the worm with an orthonormal transform. Its axis is global Y and its center is (a, 0, 0).
-                #    The worm starts in the mesh position.
-                a_cm = params["center_distance_a"] * 0.1
+            nome = 'Engrenagem Sem-fim m{0} z{1}-{2}'.format(m_mm, z1, z2)
+            with rt_agrupar.Peca(design, nome, componente=False):
+                # Build an assembly or a single part according to the selected output.
+                if is_multi_part:
+                    # 2. Place the worm with an orthonormal transform. Its axis is global Y and its center is (a, 0, 0).
+                    #    The worm starts in the mesh position.
+                    a_cm = params["center_distance_a"] * 0.1
 
-                # ---- Worm assembly pose ----
-                # 1) The worm and wheel axes cross at 90° in space.
-                #      The wheel axis is global Z, the axis of the revolved wheel blank.
-                #      The worm axis is global Y, matching the wheel tooth-space construction.
-                #      Center distance runs along global X, with the worm at x = a.
-                # 2) At z=0, the wheel gap is at θ=0 while the worm helix phase is
-                #    pi/z1 (a pz/2 axial shift). Add that phase about the worm axis.
-                #
-                # Compute the three final orthonormal basis columns and build the matrix in one operation.
-                # Composing rotations with Matrix3D.transformBy() can yield a transform
-                # that addNewComponent rejects with "invalid argument transform".
-                #
-                # The columns must form a right-handed orthonormal basis (ax × ay = az),
-                # with az (the worm axis) equal to global +Y. A sign error can produce
-                # a reflection (det = -1) or a nonorthogonal matrix that Fusion rejects.
-                #
-                # Verified for every z1 from 1 to 6:
-                #   Orthogonal unit axes ✓   ax × ay = az ✓   det = +1 ✓   az = (0,1,0) ✓
-                def _make_worm_transform():
-                    """Build the worm assembly transform with axis +Y and center (a,0,0).
-
-                    The assembly uses two pure rotations:
-                      1) Rotate -90° about global X to map local Z (the worm axis) to global +Y.
-                      2) Rotate by phase ψ about global +Y to aim the thread centerline at the wheel gap.
-                    worm_phase.worm_basis() returns the three combined basis columns:
-                      ax = (-cos ψ, 0,  sin ψ)
-                      ay = ( sin ψ, 0,  cos ψ)
-                      az = (     0, 1,      0)   worm axis -> global +Y
-                    """
-                    psi_rad = worm_phase.worm_phase_rad()
-                    psi_deg = worm_phase.worm_phase_deg(z1)
-                    bx, by, bz = worm_phase.worm_basis(psi_deg, z1)
-                    vx = adsk.core.Vector3D.create(bx[0], bx[1], bx[2])   # Worm local X -> global coordinates
-                    vy = adsk.core.Vector3D.create(by[0], by[1], by[2])   # Worm local Y -> global coordinates
-                    vz = adsk.core.Vector3D.create(bz[0], bz[1], bz[2])   # Worm local Z -> global coordinates (axis)
-                    mat = adsk.core.Matrix3D.create()
-                    if not mat.setWithCoordinateSystem(
-                        adsk.core.Point3D.create(a_cm, 0.0, 0.0), vx, vy, vz
-                    ):
-                        raise RuntimeError(
-                            "Não foi possível criar a transformação de montagem do sem-fim (setWithCoordinateSystem retornou False)."
-                        )
-                    return mat, psi_deg
-
-                mat_trans, worm_phase_deg = _make_worm_transform()
-
-                # ---- Part design: Build in the root component without joints ----
-                if doc_intent.strategy_for(doc_kind, True) == doc_intent.STRATEGY_PART_NO_JOINTS:
-                    _build_into_root("WHEEL")
-                    _build_into_root("WORM", mat_trans)
-                    ui.messageBox(_no_joint_message())
-                    return
-
-                # ---- Create child components ----
-                wheel_occ, wheel_comp = _new_sub_component(
-                    f"Coroa_m{m_mm}_z{z2}", adsk.core.Matrix3D.create()
-                )
-                if wheel_occ is None:
-                    # ---- Assembly design: Stop if component creation fails ----
-                    if doc_kind == doc_intent.ASSEMBLY:
-                        raise RuntimeError(_abort_message("componente da coroa", _fail_detail()))
-                    # Other or unknown intent: Build in the root component.
-                    _build_into_root("WHEEL")
-                    _build_into_root("WORM", mat_trans)
-                    ui.messageBox(_no_joint_message())
-                    return
-                g_builder.build_worm_wheel(wheel_comp, params, quality)
-
-                worm_occ, worm_comp = _new_sub_component(
-                    f"SemFim_m{m_mm}_z{z1}", mat_trans
-                )
-                if worm_occ is None:
-                    # The wheel component exists but the worm component failed. Document intent and state disagree.
-                    if doc_kind == doc_intent.ASSEMBLY:
-                        raise RuntimeError(_abort_message("componente do sem-fim", _fail_detail()))
-                    _build_into_root("WORM", mat_trans)
-                    ui.messageBox(_no_joint_message())
-                    return
-                w_builder.build_worm(worm_comp, params)
-
-                # =============================================================
-                # 3. Create native Fusion revolute joints and a motion link.
-                # Build the assembly constraints with JointOrigin objects.
-                # Use root joint origins to avoid extra frame components and coincident origin resets.
-                # =============================================================
-                try:
-                    joints = root_comp.joints
-                    motion_links = root_comp.motionLinks
-
-                    # 1) Wheel revolute joint:
-                    # Place the local joint origin in wheel_comp on its Z axis.
-                    # Place the matching origin in root_comp on global Z.
-                    geo_wheel = adsk.fusion.JointGeometry.createByPoint(wheel_comp.originConstructionPoint)
-                    jo_wheel_in = wheel_comp.jointOrigins.createInput(geo_wheel)
-                    jo_wheel_in.zAxisEntity = wheel_comp.zConstructionAxis
-                    jo_wheel_in.xAxisEntity = wheel_comp.xConstructionAxis
-                    jo_wheel = wheel_comp.jointOrigins.add(jo_wheel_in)
-                    jo_wheel.name = "Origem da Junta Rotativa da Coroa"
-                    jo_wheel.isLightBulbOn = False
-
-                    geo_root_wheel = adsk.fusion.JointGeometry.createByPoint(root_comp.originConstructionPoint)
-                    jo_root_wheel_in = root_comp.jointOrigins.createInput(geo_root_wheel)
-                    jo_root_wheel_in.zAxisEntity = root_comp.zConstructionAxis
-                    jo_root_wheel_in.xAxisEntity = root_comp.xConstructionAxis
-                    jo_root_wheel = root_comp.jointOrigins.add(jo_root_wheel_in)
-                    jo_root_wheel.name = "Eixo de Montagem da Coroa"
-                    jo_root_wheel.isLightBulbOn = False
-
-                    jo_wheel_proxy = jo_wheel.createForAssemblyContext(wheel_occ)
-                    wheel_j_in = joints.createInput(jo_wheel_proxy, jo_root_wheel)
-                    wheel_j_in.setAsRevoluteJointMotion(adsk.fusion.JointDirections.ZAxisJointDirection)
-                    wheel_joint = joints.add(wheel_j_in)
-                    wheel_joint.name = "Junta Rotativa da Coroa"
-
-                    # 2) Worm revolute joint:
-                    # Place the local joint origin in worm_comp on its cylindrical Z axis.
-                    # Place the matching root origin at x = a with global Y as the rotation axis.
-                    geo_worm = adsk.fusion.JointGeometry.createByPoint(worm_comp.originConstructionPoint)
-                    jo_worm_in = worm_comp.jointOrigins.createInput(geo_worm)
-                    jo_worm_in.zAxisEntity = worm_comp.zConstructionAxis
-                    jo_worm_in.xAxisEntity = worm_comp.xConstructionAxis
-                    jo_worm = worm_comp.jointOrigins.add(jo_worm_in)
-                    jo_worm.name = "Origem da Junta Rotativa do Sem-fim"
-                    jo_worm.isLightBulbOn = False
-
-                    geo_root_worm = adsk.fusion.JointGeometry.createByPoint(root_comp.originConstructionPoint)
-                    jo_root_worm_in = root_comp.jointOrigins.createInput(geo_root_worm)
-                    jo_root_worm_in.offsetX = adsk.core.ValueInput.createByReal(a_cm)
-                    jo_root_worm_in.zAxisEntity = root_comp.yConstructionAxis
-                    jo_root_worm_in.xAxisEntity = root_comp.xConstructionAxis
-                    # Match the initial joint angle to the assembly transform.
-                    # Aim the worm crest towards global -X to engage the wheel gap.
-                    joint_angle_rad = math.radians(worm_phase_deg % 360.0)
-                    jo_root_worm_in.angle = adsk.core.ValueInput.createByReal(joint_angle_rad)
-                    jo_root_worm = root_comp.jointOrigins.add(jo_root_worm_in)
-                    jo_root_worm.name = "Eixo de Montagem do Sem-fim"
-                    jo_root_worm.isLightBulbOn = False
-
-                    jo_worm_proxy = jo_worm.createForAssemblyContext(worm_occ)
-                    worm_j_in = joints.createInput(jo_worm_proxy, jo_root_worm)
-                    worm_j_in.setAsRevoluteJointMotion(adsk.fusion.JointDirections.ZAxisJointDirection)
-                    worm_joint = joints.add(worm_j_in)
-                    worm_joint.name = "Junta Rotativa do Sem-fim"
-
-                    # 3) Link the drive ratio.
-                    # A 360° worm turn rotates the wheel by 360 * z1 / z2 degrees.
+                    # ---- Worm assembly pose ----
+                    # 1) The worm and wheel axes cross at 90° in space.
+                    #      The wheel axis is global Z, the axis of the revolved wheel blank.
+                    #      The worm axis is global Y, matching the wheel tooth-space construction.
+                    #      Center distance runs along global X, with the worm at x = a.
+                    # 2) At z=0, the wheel gap is at θ=0 while the worm helix phase is
+                    #    pi/z1 (a pz/2 axial shift). Add that phase about the worm axis.
                     #
-                    # MotionLink compares angles about each joint axis.
-                    # The worm is on +Y and the wheel is on +Z, so take the sign from
-                    # the mesh geometry, using the helix direction of the wheel gap:
-                    #   dθ_wheel/dz > 0 (right-hand) reverses the link. A negative slope keeps its direction.
-                    # This slope is set by params["direction"].
-                    #   isReversed = (direction == "Right")
-                    # Keep this sign consistent with the worm assembly orientation. If the basis
-                    # in mat_trans is changed to reverse the worm axis, flip the sign here as well.
-                    # Verify the sign with TestSlotHandedness in test_math.py.
-                    ml_input = motion_links.createInput(worm_joint, wheel_joint)
-                    ml_input.valueOne = adsk.core.ValueInput.createByString("360 deg")
-                    ml_input.valueTwo = adsk.core.ValueInput.createByString(f"{(360.0 * z1 / float(z2)):.4f} deg")
-                    ml_input.isReversed = (direction == "Right")
-                    ml_link = motion_links.add(ml_input)
-                    ml_link.name = f"Transmissão Sem-fim_{params['ratio_i']:.1f} para 1"
-                except Exception as e_joint:
-                    ui.messageBox(f"Aviso sobre a junta rotativa:\n{traceback.format_exc()}")
+                    # Compute the three final orthonormal basis columns and build the matrix in one operation.
+                    # Composing rotations with Matrix3D.transformBy() can yield a transform
+                    # that addNewComponent rejects with "invalid argument transform".
+                    #
+                    # The columns must form a right-handed orthonormal basis (ax × ay = az),
+                    # with az (the worm axis) equal to global +Y. A sign error can produce
+                    # a reflection (det = -1) or a nonorthogonal matrix that Fusion rejects.
+                    #
+                    # Verified for every z1 from 1 to 6:
+                    #   Orthogonal unit axes ✓   ax × ay = az ✓   det = +1 ✓   az = (0,1,0) ✓
+                    def _make_worm_transform():
+                        """Build the worm assembly transform with axis +Y and center (a,0,0).
 
-                ui.messageBox(
-                    f"Conjunto de engrenagem sem-fim gerado.\n\n"
-                    f"Distância entre centros a: {params['center_distance_a']:.2f} mm\n"
-                    f"Relação i: {params['ratio_i']:.2f}:1 (z2 / z1 = {z2} / {z1})\n"
-                    f"Ângulo de avanço γ: {params['lead_angle_gamma_deg']:.2f}°\n"
-                    f"Sentido da hélice: {'à direita' if direction == 'Right' else 'à esquerda'}\n"
-                    f"Fase de montagem: {worm_phase_deg:.1f}° (topo do filete alinhado ao vão da coroa)\n"
-                    f"Verificação de autotravamento: {params['self_locking_status']}\n\n"
-                    f"Juntas rotativas e vínculo de movimento criados. Uma volta de 360° do sem-fim gira a coroa em "
-                    f"{360.0 * z1 / float(z2):.4f}°.\n"
-                    f"Arraste o sem-fim ou clique com o botão direito no vínculo de movimento no Navegador para animar."
-                )
+                        The assembly uses two pure rotations:
+                          1) Rotate -90° about global X to map local Z (the worm axis) to global +Y.
+                          2) Rotate by phase ψ about global +Y to aim the thread centerline at the wheel gap.
+                        worm_phase.worm_basis() returns the three combined basis columns:
+                          ax = (-cos ψ, 0,  sin ψ)
+                          ay = ( sin ψ, 0,  cos ψ)
+                          az = (     0, 1,      0)   worm axis -> global +Y
+                        """
+                        psi_rad = worm_phase.worm_phase_rad()
+                        psi_deg = worm_phase.worm_phase_deg(z1)
+                        bx, by, bz = worm_phase.worm_basis(psi_deg, z1)
+                        vx = adsk.core.Vector3D.create(bx[0], bx[1], bx[2])   # Worm local X -> global coordinates
+                        vy = adsk.core.Vector3D.create(by[0], by[1], by[2])   # Worm local Y -> global coordinates
+                        vz = adsk.core.Vector3D.create(bz[0], bz[1], bz[2])   # Worm local Z -> global coordinates (axis)
+                        mat = adsk.core.Matrix3D.create()
+                        if not mat.setWithCoordinateSystem(
+                            adsk.core.Point3D.create(a_cm, 0.0, 0.0), vx, vy, vz
+                        ):
+                            raise RuntimeError(
+                                "Não foi possível criar a transformação de montagem do sem-fim (setWithCoordinateSystem retornou False)."
+                            )
+                        return mat, psi_deg
 
-            elif "Somente Sem-fim" in target_mode:
-                # Part designs also require a single generated part to be built in the root component.
-                if doc_intent.strategy_for(doc_kind, False) == doc_intent.STRATEGY_PART_NO_JOINTS:
-                    _build_into_root("WORM")
+                    mat_trans, worm_phase_deg = _make_worm_transform()
+
+                    # ---- Part design: Build in the root component without joints ----
+                    if doc_intent.strategy_for(doc_kind, True) == doc_intent.STRATEGY_PART_NO_JOINTS:
+                        _build_into_root("WHEEL")
+                        _build_into_root("WORM", mat_trans)
+                        ui.messageBox(_no_joint_message())
+                        return
+
+                    # ---- Create child components ----
+                    wheel_occ, wheel_comp = _new_sub_component(
+                        f"Coroa_m{m_mm}_z{z2}", adsk.core.Matrix3D.create()
+                    )
+                    if wheel_occ is None:
+                        # ---- Assembly design: Stop if component creation fails ----
+                        if doc_kind == doc_intent.ASSEMBLY:
+                            raise RuntimeError(_abort_message("componente da coroa", _fail_detail()))
+                        # Other or unknown intent: Build in the root component.
+                        _build_into_root("WHEEL")
+                        _build_into_root("WORM", mat_trans)
+                        ui.messageBox(_no_joint_message())
+                        return
+                    g_builder.build_worm_wheel(wheel_comp, params, quality)
+
+                    worm_occ, worm_comp = _new_sub_component(
+                        f"SemFim_m{m_mm}_z{z1}", mat_trans
+                    )
+                    if worm_occ is None:
+                        # The wheel component exists but the worm component failed. Document intent and state disagree.
+                        if doc_kind == doc_intent.ASSEMBLY:
+                            raise RuntimeError(_abort_message("componente do sem-fim", _fail_detail()))
+                        _build_into_root("WORM", mat_trans)
+                        ui.messageBox(_no_joint_message())
+                        return
+                    w_builder.build_worm(worm_comp, params)
+
+                    # =============================================================
+                    # 3. Create native Fusion revolute joints and a motion link.
+                    # Build the assembly constraints with JointOrigin objects.
+                    # Use root joint origins to avoid extra frame components and coincident origin resets.
+                    # =============================================================
+                    try:
+                        joints = root_comp.joints
+                        motion_links = root_comp.motionLinks
+
+                        # 1) Wheel revolute joint:
+                        # Place the local joint origin in wheel_comp on its Z axis.
+                        # Place the matching origin in root_comp on global Z.
+                        geo_wheel = adsk.fusion.JointGeometry.createByPoint(wheel_comp.originConstructionPoint)
+                        jo_wheel_in = wheel_comp.jointOrigins.createInput(geo_wheel)
+                        jo_wheel_in.zAxisEntity = wheel_comp.zConstructionAxis
+                        jo_wheel_in.xAxisEntity = wheel_comp.xConstructionAxis
+                        jo_wheel = wheel_comp.jointOrigins.add(jo_wheel_in)
+                        jo_wheel.name = "Origem da Junta Rotativa da Coroa"
+                        jo_wheel.isLightBulbOn = False
+
+                        geo_root_wheel = adsk.fusion.JointGeometry.createByPoint(root_comp.originConstructionPoint)
+                        jo_root_wheel_in = root_comp.jointOrigins.createInput(geo_root_wheel)
+                        jo_root_wheel_in.zAxisEntity = root_comp.zConstructionAxis
+                        jo_root_wheel_in.xAxisEntity = root_comp.xConstructionAxis
+                        jo_root_wheel = root_comp.jointOrigins.add(jo_root_wheel_in)
+                        jo_root_wheel.name = "Eixo de Montagem da Coroa"
+                        jo_root_wheel.isLightBulbOn = False
+
+                        jo_wheel_proxy = jo_wheel.createForAssemblyContext(wheel_occ)
+                        wheel_j_in = joints.createInput(jo_wheel_proxy, jo_root_wheel)
+                        wheel_j_in.setAsRevoluteJointMotion(adsk.fusion.JointDirections.ZAxisJointDirection)
+                        wheel_joint = joints.add(wheel_j_in)
+                        wheel_joint.name = "Junta Rotativa da Coroa"
+
+                        # 2) Worm revolute joint:
+                        # Place the local joint origin in worm_comp on its cylindrical Z axis.
+                        # Place the matching root origin at x = a with global Y as the rotation axis.
+                        geo_worm = adsk.fusion.JointGeometry.createByPoint(worm_comp.originConstructionPoint)
+                        jo_worm_in = worm_comp.jointOrigins.createInput(geo_worm)
+                        jo_worm_in.zAxisEntity = worm_comp.zConstructionAxis
+                        jo_worm_in.xAxisEntity = worm_comp.xConstructionAxis
+                        jo_worm = worm_comp.jointOrigins.add(jo_worm_in)
+                        jo_worm.name = "Origem da Junta Rotativa do Sem-fim"
+                        jo_worm.isLightBulbOn = False
+
+                        geo_root_worm = adsk.fusion.JointGeometry.createByPoint(root_comp.originConstructionPoint)
+                        jo_root_worm_in = root_comp.jointOrigins.createInput(geo_root_worm)
+                        jo_root_worm_in.offsetX = adsk.core.ValueInput.createByReal(a_cm)
+                        jo_root_worm_in.zAxisEntity = root_comp.yConstructionAxis
+                        jo_root_worm_in.xAxisEntity = root_comp.xConstructionAxis
+                        # Match the initial joint angle to the assembly transform.
+                        # Aim the worm crest towards global -X to engage the wheel gap.
+                        joint_angle_rad = math.radians(worm_phase_deg % 360.0)
+                        jo_root_worm_in.angle = adsk.core.ValueInput.createByReal(joint_angle_rad)
+                        jo_root_worm = root_comp.jointOrigins.add(jo_root_worm_in)
+                        jo_root_worm.name = "Eixo de Montagem do Sem-fim"
+                        jo_root_worm.isLightBulbOn = False
+
+                        jo_worm_proxy = jo_worm.createForAssemblyContext(worm_occ)
+                        worm_j_in = joints.createInput(jo_worm_proxy, jo_root_worm)
+                        worm_j_in.setAsRevoluteJointMotion(adsk.fusion.JointDirections.ZAxisJointDirection)
+                        worm_joint = joints.add(worm_j_in)
+                        worm_joint.name = "Junta Rotativa do Sem-fim"
+
+                        # 3) Link the drive ratio.
+                        # A 360° worm turn rotates the wheel by 360 * z1 / z2 degrees.
+                        #
+                        # MotionLink compares angles about each joint axis.
+                        # The worm is on +Y and the wheel is on +Z, so take the sign from
+                        # the mesh geometry, using the helix direction of the wheel gap:
+                        #   dθ_wheel/dz > 0 (right-hand) reverses the link. A negative slope keeps its direction.
+                        # This slope is set by params["direction"].
+                        #   isReversed = (direction == "Right")
+                        # Keep this sign consistent with the worm assembly orientation. If the basis
+                        # in mat_trans is changed to reverse the worm axis, flip the sign here as well.
+                        # Verify the sign with TestSlotHandedness in test_math.py.
+                        ml_input = motion_links.createInput(worm_joint, wheel_joint)
+                        ml_input.valueOne = adsk.core.ValueInput.createByString("360 deg")
+                        ml_input.valueTwo = adsk.core.ValueInput.createByString(f"{(360.0 * z1 / float(z2)):.4f} deg")
+                        ml_input.isReversed = (direction == "Right")
+                        ml_link = motion_links.add(ml_input)
+                        ml_link.name = f"Transmissão Sem-fim_{params['ratio_i']:.1f} para 1"
+                    except Exception as e_joint:
+                        ui.messageBox(f"Aviso sobre a junta rotativa:\n{traceback.format_exc()}")
+
                     ui.messageBox(
-                        "Sem-fim gerado.\n\n"
+                        f"Conjunto de engrenagem sem-fim gerado.\n\n"
+                        f"Distância entre centros a: {params['center_distance_a']:.2f} mm\n"
+                        f"Relação i: {params['ratio_i']:.2f}:1 (z2 / z1 = {z2} / {z1})\n"
+                        f"Ângulo de avanço γ: {params['lead_angle_gamma_deg']:.2f}°\n"
+                        f"Sentido da hélice: {'à direita' if direction == 'Right' else 'à esquerda'}\n"
+                        f"Fase de montagem: {worm_phase_deg:.1f}° (topo do filete alinhado ao vão da coroa)\n"
+                        f"Verificação de autotravamento: {params['self_locking_status']}\n\n"
+                        f"Juntas rotativas e vínculo de movimento criados. Uma volta de 360° do sem-fim gira a coroa em "
+                        f"{360.0 * z1 / float(z2):.4f}°.\n"
+                        f"Arraste o sem-fim ou clique com o botão direito no vínculo de movimento no Navegador para animar."
+                    )
+
+                elif "Somente Sem-fim" in target_mode:
+                    # Part designs also require a single generated part to be built in the root component.
+                    if doc_intent.strategy_for(doc_kind, False) == doc_intent.STRATEGY_PART_NO_JOINTS:
+                        _build_into_root("WORM")
+                        ui.messageBox(
+                            "Sem-fim gerado.\n\n"
+                            f"Diâmetro de topo da1: {params['worm_tip_diameter_da1']:.2f} mm\n"
+                            f"Comprimento da rosca b1: {params['worm_length_b1']:.2f} mm\n"
+                            f"Ângulo de avanço γ: {params['lead_angle_gamma_deg']:.2f}°\n"
+                            f"Sentido da hélice: {'à direita' if direction == 'Right' else 'à esquerda'}\n\n"
+                            "O documento {} contém o sem-fim como sólido no componente raiz, "
+                            "sem componente separado nem juntas de montagem.".format(
+                                doc_intent.describe(doc_kind)
+                            )
+                        )
+                        return
+
+                    worm_occ, worm_comp = _new_sub_component(
+                        f"SemFim_m{m_mm}_z{z1}", adsk.core.Matrix3D.create()
+                    )
+                    if worm_occ is None:
+                        if doc_kind == doc_intent.ASSEMBLY:
+                            raise RuntimeError(_abort_message("componente do sem-fim", _fail_detail()))
+                        _build_into_root("WORM")
+                    else:
+                        w_builder.build_worm(worm_comp, params)
+                    ui.messageBox(
+                        f"Sem-fim gerado.\n\n"
                         f"Diâmetro de topo da1: {params['worm_tip_diameter_da1']:.2f} mm\n"
                         f"Comprimento da rosca b1: {params['worm_length_b1']:.2f} mm\n"
                         f"Ângulo de avanço γ: {params['lead_angle_gamma_deg']:.2f}°\n"
-                        f"Sentido da hélice: {'à direita' if direction == 'Right' else 'à esquerda'}\n\n"
-                        "O documento {} contém o sem-fim como sólido no componente raiz, "
-                        "sem componente separado nem juntas de montagem.".format(
-                            doc_intent.describe(doc_kind)
-                        )
+                        f"Sentido da hélice: {'à direita' if direction == 'Right' else 'à esquerda'}"
                     )
-                    return
 
-                worm_occ, worm_comp = _new_sub_component(
-                    f"SemFim_m{m_mm}_z{z1}", adsk.core.Matrix3D.create()
-                )
-                if worm_occ is None:
-                    if doc_kind == doc_intent.ASSEMBLY:
-                        raise RuntimeError(_abort_message("componente do sem-fim", _fail_detail()))
-                    _build_into_root("WORM")
                 else:
-                    w_builder.build_worm(worm_comp, params)
-                ui.messageBox(
-                    f"Sem-fim gerado.\n\n"
-                    f"Diâmetro de topo da1: {params['worm_tip_diameter_da1']:.2f} mm\n"
-                    f"Comprimento da rosca b1: {params['worm_length_b1']:.2f} mm\n"
-                    f"Ângulo de avanço γ: {params['lead_angle_gamma_deg']:.2f}°\n"
-                    f"Sentido da hélice: {'à direita' if direction == 'Right' else 'à esquerda'}"
-                )
+                    # Wheel Only
+                    if doc_intent.strategy_for(doc_kind, False) == doc_intent.STRATEGY_PART_NO_JOINTS:
+                        _build_into_root("WHEEL")
+                        ui.messageBox(
+                            "Coroa gerada.\n\n"
+                            f"Diâmetro da garganta da2: {params['wheel_throat_diameter_da2']:.2f} mm\n"
+                            f"Largura da face b2: {params['wheel_face_width_b2']:.2f} mm\n"
+                            f"Dentes z2: {z2}\n\n"
+                            "O documento {} contém a coroa como sólido no componente raiz, "
+                            "sem componente separado nem juntas de montagem.".format(
+                                doc_intent.describe(doc_kind)
+                            )
+                        )
+                        return
 
-            else:
-                # Wheel Only
-                if doc_intent.strategy_for(doc_kind, False) == doc_intent.STRATEGY_PART_NO_JOINTS:
-                    _build_into_root("WHEEL")
+                    wheel_occ, wheel_comp = _new_sub_component(
+                        f"Coroa_m{m_mm}_z{z2}", adsk.core.Matrix3D.create()
+                    )
+                    if wheel_occ is None:
+                        if doc_kind == doc_intent.ASSEMBLY:
+                            raise RuntimeError(_abort_message("componente da coroa", _fail_detail()))
+                        _build_into_root("WHEEL")
+                    else:
+                        g_builder.build_worm_wheel(wheel_comp, params, quality)
                     ui.messageBox(
-                        "Coroa gerada.\n\n"
+                        f"Coroa gerada.\n\n"
                         f"Diâmetro da garganta da2: {params['wheel_throat_diameter_da2']:.2f} mm\n"
                         f"Largura da face b2: {params['wheel_face_width_b2']:.2f} mm\n"
-                        f"Dentes z2: {z2}\n\n"
-                        "O documento {} contém a coroa como sólido no componente raiz, "
-                        "sem componente separado nem juntas de montagem.".format(
-                            doc_intent.describe(doc_kind)
-                        )
+                        f"Dentes z2: {z2}"
                     )
-                    return
-
-                wheel_occ, wheel_comp = _new_sub_component(
-                    f"Coroa_m{m_mm}_z{z2}", adsk.core.Matrix3D.create()
-                )
-                if wheel_occ is None:
-                    if doc_kind == doc_intent.ASSEMBLY:
-                        raise RuntimeError(_abort_message("componente da coroa", _fail_detail()))
-                    _build_into_root("WHEEL")
-                else:
-                    g_builder.build_worm_wheel(wheel_comp, params, quality)
-                ui.messageBox(
-                    f"Coroa gerada.\n\n"
-                    f"Diâmetro da garganta da2: {params['wheel_throat_diameter_da2']:.2f} mm\n"
-                    f"Largura da face b2: {params['wheel_face_width_b2']:.2f} mm\n"
-                    f"Dentes z2: {z2}"
-                )
 
         except Exception:
             ui.messageBox(f"A geração falhou:\n{traceback.format_exc()}")

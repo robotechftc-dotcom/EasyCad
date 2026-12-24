@@ -236,7 +236,7 @@ def _fast_nearest_pair(contour, boundary):
 def make_domain_full(scene, config):
     """Compute (safe_paths, protected_paths, divider_paths) in Clipper integer coordinates."""
     # Three chord tolerances protect the exact CAD edge and arc reconstruction.
-    guard = 3 * config.tolerance
+    guard = min(config.tolerance, 0.002)    # só o erro de corda: medidas exatas
     prot_tol = min(config.tolerance, 0.002)
     outer = [g.oriented(g.encode(scene.face.outer))]
     safe = g.offset(outer, -config.border - guard, config.tolerance)
@@ -499,11 +499,20 @@ def _build_optimal_truss(face_outer, prot_comps, truss_hw, tol=0.02):
     return g.boolean(truss_strokes) if truss_strokes else []
 
 
-def _bridge_component_islands(comp, config):
-    """Bridge any floating inner islands inside a pocket component cleanly to its outer ring."""
+def _edge_angle(outer):
+    """Direction of the longest straight edge of the face (0 if the face is mostly curved)."""
+    segs = [(math.dist(a, b), a, b) for a, b in zip(outer, outer[1:] + outer[:1])]
+    length, a, b = max(segs, key=lambda item: item[0])
+    if length < 0.1 * sum(item[0] for item in segs):
+        return 0.0
+    return math.atan2(b[1] - a[1], b[0] - a[0]) % (math.pi / 2.0)
+
+
+def _bridge_component_islands(comp, config, centers=(), angle=0.0):
+    """Tie each floating island to the nearest wall: one rib, from the hole center, along the part axes."""
     if len(comp) <= 1:
         return [comp]
-    hw = config.web / 2.0 + 3.0 * config.tolerance
+    hw = config.web / 2.0
     pending = [comp]
     done = []
     max_iters = len(comp) + 8
@@ -514,27 +523,31 @@ def _bridge_component_islands(comp, config):
         if len(cur) <= 1:
             done.append(cur)
             continue
-        outer_pts = g.decode(cur[0])
+        rings = [g.decode(ring) for ring in cur]
         best = None
         for idx in range(1, len(cur)):
-            isl_pts = g.decode(cur[idx])
-            pair = _fast_nearest_pair(isl_pts, outer_pts)
-            if pair and (best is None or pair[0] < best[0]):
-                best = (pair[0], pair[1], pair[2], cur[idx])
+            inside = [g.oriented(cur[idx], True)]
+            own = [c for c in centers if g.contains(inside, c)] or [g.centroid(rings[idx])]
+            for cx, cy in own:
+                for k in range(4):
+                    phi = angle + k * math.pi / 2.0
+                    dx, dy = math.cos(phi), math.sin(phi)
+                    exits = _ray_poly_hits(cx, cy, dx, dy, rings[idx])
+                    t_exit = exits[-1] if exits else 0.0
+                    walls = [t for j, ring in enumerate(rings) if j != idx
+                             for t in _ray_poly_hits(cx, cy, dx, dy, ring) if t > t_exit]
+                    if not walls:
+                        continue
+                    t_wall = min(walls)
+                    if best is None or t_wall - t_exit < best[0] - 1e-6:
+                        best = (t_wall - t_exit, (cx, cy), (dx, dy), t_wall)
         if best is None:
             done.append(cur)
             continue
-        dist, p_isl, p_out, isl_ring = best
-        if dist <= 1e-6:
-            done.append(cur)
-            continue
-        ux = (p_out[0] - p_isl[0]) / dist
-        uy = (p_out[1] - p_isl[1]) / dist
-        isl_ccw = [g.oriented(isl_ring, True)]
-        chosen_start, chosen_cap = _bury_strut_end(p_isl, -ux, -uy, isl_ccw, hw)
-        p_end = (p_out[0] + max(hw * 1.5, 1.0) * ux, p_out[1] + max(hw * 1.5, 1.0) * uy)
-
-        bridge = g.stroke([chosen_start, p_end], hw, config.tolerance, cap=chosen_cap)
+        _, start, (dx, dy), t_wall = best
+        reach = t_wall + max(hw * 1.5, 1.0)
+        end = (start[0] + reach * dx, start[1] + reach * dy)
+        bridge = g.stroke([start, end], hw, config.tolerance, cap="butt")
         if not bridge:
             done.append(cur)
             continue
@@ -638,7 +651,7 @@ def _poly_line_segs(ring_pts, min_seg=0.005):
 
 def _filleted_comp_rings(comp, radius, erode_tol, tolerance, min_gap=0.0):
     """Apply exact analytical morphological opening to a component and return [(segs_list, ...)]."""
-    eps = min(0.01, max(0.005, tolerance * 0.4))
+    eps = 0.001
     eroded = g.offset(comp, -(radius + eps), erode_tol, True)
     if not eroded:
         return []
@@ -772,7 +785,7 @@ def _make_branching_components(safe, config, cancel=None):
     pitch = config.pitch / math.sqrt(config.density)
     target_area = pitch * pitch * 0.95
     min_span = pitch * 0.62
-    half_gap = config.web / 2.0 + 2.0 * config.tolerance
+    half_gap = config.web / 2.0 + min(config.tolerance, 0.001)
     keep_min_area = max(config.min_area, 1e-6)
     min_split_area = max(keep_min_area, target_area * 0.12)
     ang_bias = math.radians(config.angle)
@@ -1078,7 +1091,7 @@ def generate(scene, config=None, cancel=None, cached_domain=None):
                 continue
             center = g.centroid(cell)
             extra = extra_reinforcement(center)
-            inset = (config.web / 2.0 + 2.0 * config.tolerance if config.pattern != "pocket" else 0.0) + extra / 2.0
+            inset = (config.web / 2.0 + min(config.tolerance, 0.001) if config.pattern != "pocket" else 0.0) + extra / 2.0
             if inset > 0:
                 paths = g.offset([g.oriented(g.encode(cell))], -inset, config.tolerance)
             else:
@@ -1153,10 +1166,13 @@ def generate(scene, config=None, cancel=None, cached_domain=None):
             _visit(clipped_tree)
 
         if config.bridge_islands and any(len(c) > 1 for c in comps):
+            circles = [detect_circle(h, config.tolerance) for h in scene.face.holes]
+            centers = [c[0] for c in circles if c] + list(scene.avoid_points)
+            axis = _edge_angle(scene.face.outer)
             bridged_comps = []
             for comp in comps:
                 if len(comp) > 1:
-                    bridged_comps.extend(_bridge_component_islands(comp, config))
+                    bridged_comps.extend(_bridge_component_islands(comp, config, centers, axis))
                 else:
                     bridged_comps.append(comp)
             comps = bridged_comps

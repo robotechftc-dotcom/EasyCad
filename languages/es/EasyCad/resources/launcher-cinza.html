@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<style>
+  body { margin: 0; padding: 8px; background: #fff; color: #222; font: 12px "Segoe UI", sans-serif; user-select: none; }
+  p { margin: 0 0 6px; text-align: center; opacity: .65; }
+  .grade { display: flex; flex-direction: column; gap: 2px; }
+  button { display: flex; align-items: center; gap: 10px; padding: 3px 6px; border: 0; border-radius: 6px;
+           background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  button:hover, button:focus-visible { background: rgba(6, 150, 215, .22); outline: none; }
+  img { width: 84px; height: 56px; object-fit: contain; }
+  /* temas escuros do Fusion */
+  body.escuro { background: #2e3440; color: #eee; }
+  body.cinza { background: #333; }
+body:not(.escuro) img { filter: drop-shadow(0 0 1px #777); }
+  h1 { font-size: 11px; margin: 8px 6px 2px; padding-bottom: 3px; text-transform: uppercase; letter-spacing: .06em; border-bottom: 1px solid rgba(128, 128, 128, .5); }
+  img { height: 52px; }
+  body { padding: 4px 6px; font-size: 11px; }
+  p { margin: 0 0 2px; }
+  .grade { gap: 0; }
+  button { gap: 8px; padding: 1px 4px; }
+  h1 { font-size: 10px; margin: 4px 4px 1px; padding-bottom: 1px; }
+  img { width: 48px; height: 32px; }
+</style>
+</head>
+<body class="escuro cinza">
+<p>Haga clic en la pieza para abrirla</p>
+<div class="grade">
+<h1>Engranajes</h1>
+  <button data-cmd="EasyCad_Spur"><img src="previews/spur.png" alt="">Cilíndrico</button>
+  <button data-cmd="EasyCad_Herringbone"><img src="previews/herringbone.png" alt="">Espina de pescado</button>
+  <button data-cmd="EasyCad_Bevel"><img src="previews/bevel.png" alt="">Cónico (90°)</button>
+  <button data-cmd="ParametricWormGearGeneratorCmd"><img src="previews/worm.png" alt="">Sinfín</button>
+<h1>Poleas y correas</h1>
+  <button data-cmd="TimingPulleyGenerator_Create"><img src="previews/pulley.png" alt="">Polea</button>
+  <button data-cmd="EasyCad_Belt"><img src="previews/belt.png" alt="">Generador de correas</button>
+  <button data-cmd="EasyCad_BeltTPU"><img src="previews/belt_tpu.png" alt="">Correa personalizada</button>
+<h1>Aligeramiento</h1>
+  <button data-cmd="EasyCad_Lattice"><img src="previews/lattice.png" alt="">Celosía</button>
+<h1>Calculadora</h1>
+  <button data-cmd="EasyCad_Calc"><img src="previews/calc.png" alt="">Distancia entre centros</button>
+</div>
+<script>
+  document.querySelectorAll('button').forEach(function (b) {
+    b.addEventListener('click', function () { adsk.fusionSendData('abrir', b.dataset.cmd); });
+  });
+</script>
+</body>
+</html>

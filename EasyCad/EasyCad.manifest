@@ -6,7 +6,7 @@
     "description": {
         "": "EasyCad, kit de ferramentas da Robotech: engrenagens cilíndricas e cônicas, sem-fim e coroa, polias sincronizadoras e treliça de alívio, em um único menu."
     },
-    "version": "1.0.0",
+    "version": "1.1.0",
     "runOnStartup": true,
     "supportedOS": "windows",
     "editEnabled": true

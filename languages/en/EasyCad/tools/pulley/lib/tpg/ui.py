@@ -50,6 +50,7 @@ ID_RADII = 'pulley_radii'
 ID_HEIGHT = 'pulley_height'
 ID_BORE = 'bore_type'
 ID_BORE_DIA = 'bore_dia'
+ID_BORE_FIT = 'bore_fit'
 ID_FLANGE = 'flange'
 ID_SKETCH_NAME = 'sketch_name'
 ID_REPLACE = 'replace'
@@ -199,6 +200,9 @@ class Dialog(object):
         self.el[ID_BORE_DIA] = inp.addValueInput(
             ID_BORE_DIA, 'Bore Diameter', 'mm',
             adsk.core.ValueInput.createByString('5 mm'))
+        self.el[ID_BORE_FIT] = inp.addValueInput(
+            ID_BORE_FIT, 'Bore Clearance (+ loose, - tight)', 'mm',
+            adsk.core.ValueInput.createByString('0 mm'))
         self.el[ID_FLANGE] = inp.addBoolValueInput(
             ID_FLANGE, 'With flange on both sides', True, '', False)
 
@@ -429,6 +433,7 @@ class Dialog(object):
             'height_mm': self.el[ID_HEIGHT].value * 10.0,
             'bore_kind': self.current_bore(),
             'bore_dia_mm': self.el[ID_BORE_DIA].value * 10.0,
+            'bore_fit_mm': self.el[ID_BORE_FIT].value * 10.0,
             'flange': self.el[ID_FLANGE].value,
             'sketch_name': self.el[ID_SKETCH_NAME].value,
             'replace': self.el[ID_REPLACE].value,
@@ -548,6 +553,7 @@ class Dialog(object):
         gt_mode = fid == 'GT'
         chain_mode = fid in ('GT', 'XL')
         self.el[ID_BORE_DIA].isVisible = (self.current_bore() == 'Round')
+        self.el[ID_BORE_FIT].isVisible = (self.current_bore() != 'No bore')
         fixed_count = self.el[ID_GT_SAMPLING].listItems.item(1).isSelected
         for input_id in (ID_GT_SAMPLING, ID_GT_SAMPLES, ID_GT_TOLERANCE, ID_GT_HINT):
             self.el[input_id].isVisible = gt_mode
@@ -621,7 +627,7 @@ class Dialog(object):
                 lines.append('Flange radius: {0:.3f} mm  (Ø {1:.3f})'.format(rf, 2 * rf))
             kind = self.current_bore()
             if kind != 'No bore':
-                rb = BORE.bore_radius_mm(kind, self.el[ID_BORE_DIA].value * 10.0)
+                rb = BORE.bore_radius_mm(kind, self.el[ID_BORE_DIA].value * 10.0, self.el[ID_BORE_FIT].value * 10.0)
                 lines.append('Bore radius: {0:.3f} mm'.format(rb))
         except Exception:
             pass
@@ -764,9 +770,12 @@ class Dialog(object):
         kind = p.get('bore_kind')
         if kind and kind != 'No bore':
             dia = p.get('bore_dia_mm', 0.0)
-            if kind == 'Round' and dia <= 0:
+            fit = p.get('bore_fit_mm', 0.0)
+            if abs(fit) > 2.0:
+                return False, 'Bore clearance must be between -2 and 2 mm.'
+            if kind == 'Round' and dia + fit <= 0.5:
                 return False, 'The bore diameter must be greater than 0.'
-            if BORE.bore_radius_mm(kind, dia) >= res.groove_lowest - 1.0:
+            if BORE.bore_radius_mm(kind, dia, fit) >= res.groove_lowest - 1.0:
                 return False, ('The bore is too large for this pulley (wall material must remain below the groove bottom, '
                                'root Ø = {0:.2f} mm). Increase the teeth or reduce the bore.'.format(res.root_diameter))
         return True, ''

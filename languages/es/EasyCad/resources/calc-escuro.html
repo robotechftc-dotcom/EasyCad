@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<style>
+  body { margin: 0; padding: 10px; background: #fff; color: #222; font: 12px "Segoe UI", sans-serif; }
+  body.escuro { background: #2e3440; color: #eee; }
+  body.cinza { background: #333; }
+  label { display: block; margin: 8px 0 2px; opacity: .75; }
+  select, input { width: 100%; box-sizing: border-box; padding: 4px; font: inherit; background: #fff; color: #222; border: 1px solid #999; border-radius: 4px; }
+  .resultado { margin-top: 14px; padding: 10px; border: 2px solid #d9242a; border-radius: 6px; text-align: center; }
+  .resultado strong { display: block; font-size: 24px; }
+  .aviso { margin-top: 8px; color: #e8a400; }
+</style>
+</head>
+<body class="escuro">
+<label for="sistema"></label><select id="sistema"></select>
+<label for="tipo"></label><select id="tipo"></select>
+<label for="peca"></label><select id="peca"></select>
+<label for="z1"></label><input id="z1" type="number" min="1" step="1" value="20">
+<label for="z2"></label><input id="z2" type="number" min="1" step="1" value="40">
+<div id="extra"><label for="n"></label><input id="n" type="number" min="1" step="1" value="80"></div>
+<div class="resultado"><span id="titulo"></span><strong id="valor">—</strong><span id="detalhe"></span></div>
+<div class="aviso" id="aviso"></div>
+<script>
+var T = {"sistema": "Sistema", "tipo": "Tipo de transmisión", "tipos": {"gear": "Engranaje", "belt": "Polea y correa", "chain": "Cadena"}, "peca": {"gear": "Engranaje", "belt": "Perfil de la correa", "chain": "Cadena"}, "z1": {"gear": "Dientes del engranaje 1", "belt": "Dientes de la polea 1", "chain": "Dientes de la catarina 1"}, "z2": {"gear": "Dientes del engranaje 2", "belt": "Dientes de la polea 2", "chain": "Dientes de la catarina 2"}, "n": {"belt": "Dientes de la correa", "chain": "Eslabones"}, "distancia": "Distancia entre centros", "comprimento": "Longitud:", "invalido": "Use números enteros de 8 a 500.", "curta": "Los dientes no alcanzan: correa demasiado corta.", "curtaCorrente": "Cadena demasiado corta.", "impar": "Número impar de eslabones: necesita un eslabón de unión especial.", "custom": "Personalizado"};
+var PECAS = {
+  'REV (FTC)': {
+    gear: [['Plástico (MOD 0.75)', 0.75], ['Metal (MOD 0.8)', 0.8]],
+    belt: [['GT2 3 mm', 3]],
+    chain: [['#25', 6.35]]
+  },
+  'REV (FRC)': {
+    gear: [['20DP', 25.4 / 20]],
+    belt: [['HTD 5M', 5], ['GT2 3 mm', 3], ['RT25 (0,25 in)', 6.35]],
+    chain: [['#25', 6.35], ['#35', 9.525]]
+  },
+  'goBILDA': {
+    gear: [['MOD 0.8', 0.8]],
+    belt: [['HTD 5M', 5], ['HTD 3M', 3], ['GT2 2 mm', 2]],
+    chain: [['8 mm', 8]]
+  },
+  'custom': {
+    belt: [['XL (5,08 mm)', 5.08]]
+  }
+};
+
+// Engrenagens: distância = módulo x (z1 + z2) / 2
+function engrenagens(m, z1, z2) { return m * (z1 + z2) / 2; }
+
+// Correia aberta em duas polias (linha primitiva), resolvida por bisseção
+function correia(passo, z1, z2, dentes) {
+  var r1 = z1 * passo / (2 * Math.PI), r2 = z2 * passo / (2 * Math.PI), alvo = dentes * passo, d = r1 - r2;
+  function comp(c) { return 2 * Math.sqrt(c * c - d * d) + Math.PI * (r1 + r2) + 2 * d * Math.asin(d / c); }
+  var lo = r1 + r2, hi = alvo;
+  if (hi <= lo || comp(lo) > alvo) return null;
+  for (var i = 0; i < 200; i++) { var m = (lo + hi) / 2; if (comp(m) < alvo) lo = m; else hi = m; }
+  return (lo + hi) / 2;
+}
+
+// Corrente: fórmula da REV (mesma do Robotech Drive)
+function corrente(passo, z1, z2, elos) {
+  var maior = Math.max(z1, z2), menor = Math.min(z1, z2);
+  var a = elos * 2 - (maior + menor), b = maior - menor, disc = a * a - 0.8105694691387022 * b * b;
+  if (a <= 0 || disc < 0) return null;
+  var c = passo / 8 * (a + Math.sqrt(disc));
+  function prim(z) { return passo / Math.sin(Math.PI / z); }
+  return c > (prim(maior) + prim(menor)) / 2 ? c : null;
+}
+
+function el(id) { return document.getElementById(id); }
+function rotulo(id, texto) { document.querySelector('label[for=' + id + ']').textContent = texto; }
+function opcoes(select, itens) {
+  select.innerHTML = '';
+  itens.forEach(function (i) { select.add(new Option(i[0], i[1])); });
+}
+
+// só mostra os tipos de transmissão que o sistema escolhido tem
+function tipos() {
+  var atual = el('tipo').value, tem = Object.keys(PECAS[el('sistema').value]);
+  opcoes(el('tipo'), tem.map(function (t) { return [T.tipos[t], t]; }));
+  if (tem.indexOf(atual) >= 0) el('tipo').value = atual;
+  montar();
+}
+
+function montar() {
+  var tipo = el('tipo').value;
+  opcoes(el('peca'), PECAS[el('sistema').value][tipo].map(function (p) { return [p[0], p[1]]; }));
+  rotulo('peca', T.peca[tipo]);
+  rotulo('z1', T.z1[tipo]);
+  rotulo('z2', T.z2[tipo]);
+  el('extra').style.display = tipo === 'gear' ? 'none' : '';
+  if (tipo !== 'gear') { rotulo('n', T.n[tipo]); el('n').value = tipo === 'belt' ? 80 : 60; }
+  calcular();
+}
+
+function calcular() {
+  var tipo = el('tipo').value, k = Number(el('peca').value);
+  var z1 = Number(el('z1').value), z2 = Number(el('z2').value), n = Number(el('n').value);
+  var avisos = [], c = null, detalhe = '';
+  var validos = [z1, z2].concat(tipo === 'gear' ? [] : [n]).every(function (v) { return Number.isInteger(v) && v >= 8 && v <= 500; });
+  if (!validos) {
+    avisos.push(T.invalido);
+  } else if (tipo === 'gear') {
+    c = engrenagens(k, z1, z2);
+  } else if (tipo === 'belt') {
+    c = correia(k, z1, z2, n);
+    if (c === null) avisos.push(T.curta); else detalhe = T.comprimento + ' ' + (n * k).toFixed(0) + ' mm';
+  } else {
+    c = corrente(k, z1, z2, n);
+    if (c === null) avisos.push(T.curtaCorrente);
+    else { detalhe = T.comprimento + ' ' + (n * k).toFixed(1) + ' mm'; if (n % 2) avisos.push(T.impar); }
+  }
+  el('titulo').textContent = T.distancia;
+  el('valor').textContent = c === null ? '—' : c.toFixed(2) + ' mm';
+  if (c !== null && el('sistema').value === 'REV (FRC)') detalhe = (c / 25.4).toFixed(3) + ' in' + (detalhe ? ' · ' + detalhe : '');
+  el('detalhe').textContent = detalhe;
+  el('aviso').textContent = avisos.join(' ');
+}
+
+rotulo('sistema', T.sistema);
+rotulo('tipo', T.tipo);
+opcoes(el('sistema'), Object.keys(PECAS).map(function (s) { return [s === 'custom' ? T.custom : s, s]; }));
+el('sistema').addEventListener('change', tipos);
+el('tipo').addEventListener('change', montar);
+['peca', 'z1', 'z2', 'n'].forEach(function (id) { el(id).addEventListener('input', calcular); });
+tipos();
+</script>
+</body>
+</html>

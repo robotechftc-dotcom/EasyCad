@@ -12,16 +12,45 @@ Based on [FusionKit](https://github.com/000ZJM000/FusionKit) (MIT) by Jeremy. In
 
 ## Tools
 
+For **FTC** and **FRC** teams. The EasyCad window docks on the right with a picture for each tool: click the picture to open it.
+
+### Gears
+
+| Spur | Herringbone | Bevel (90°) | Worm |
+| :---: | :---: | :---: | :---: |
+| <img src="languages/en/EasyCad/resources/previews/spur.png" width="110" alt="Spur"> | <img src="languages/en/EasyCad/resources/previews/herringbone.png" width="110" alt="Herringbone"> | <img src="languages/en/EasyCad/resources/previews/bevel.png" width="110" alt="Bevel (90°)"> | <img src="languages/en/EasyCad/resources/previews/worm.png" width="110" alt="Worm"> |
+
 | Tool | What it creates |
 | --- | --- |
 | Spur Gear | Straight involute gear as a solid, with thickness and bore |
 | Herringbone Gear | V-shaped gear (two opposite helices), with a **mirrored** option to form a pair |
 | Bevel Gear (90°) | Pinion + gear pair, axes at 90°, with a separate bore for each |
 | Worm Gear | Worm and wheel, separate or as an assembly |
-| Timing Pulley | Toothed pulley as a solid (GT, HTD and **XL**), with bore and optional flange |
-| Lightening Lattice | Weight-reduction cutouts on flat faces |
 
-Every dialog shows the **radii and diameters** (pitch, outside, root, bore) while you type, so you know whether the part fits before creating it.
+### Pulleys and belts
+
+| Pulley | Belt generator | TPU belt |
+| :---: | :---: | :---: |
+| <img src="languages/en/EasyCad/resources/previews/pulley.png" width="110" alt="Pulley"> | <img src="languages/en/EasyCad/resources/previews/belt.png" width="110" alt="Belt generator"> | <img src="languages/en/EasyCad/resources/previews/belt_tpu.png" width="110" alt="TPU belt"> |
+
+| Tool | What it creates |
+| --- | --- |
+| Timing Pulley | Toothed pulley as a solid (GT, HTD and XL), with bore and optional flange |
+| Belt generator | 3D belt in its real working shape around two pulleys (GT2, HTD and XL) |
+| Custom belt (TPU) | Round solid belt for TPU printing |
+
+### Lightening and calculator
+
+| Lattice | Center distance |
+| :---: | :---: |
+| <img src="languages/en/EasyCad/resources/previews/lattice.png" width="110" alt="Lattice"> | <img src="languages/en/EasyCad/resources/previews/calc.png" width="110" alt="Center distance"> |
+
+| Tool | What it does |
+| --- | --- |
+| Lightening Lattice | Weight-reduction cutouts on flat faces |
+| Center distance | Shaft distance for gears, pulley and belt or chain (REV and goBILDA). Creates no part |
+
+Each generated part gets its own **component** and a **timeline group** with the same name. The Lattice edits an existing part and only groups what it did.
 
 ## Download
 
@@ -49,7 +78,7 @@ Each ZIP contains a folder named **`EasyCad`**. That is the folder you install. 
    (paste that path into the File Explorer address bar). The result must be `...\AddIns\EasyCad\EasyCad.py`.
 3. Open Fusion and a design. Go to **Utilities → Scripts and Add-Ins** (`Shift+S`) → **Add-Ins** tab.
 4. Select **EasyCad** and click **Run**. Tick **Run on Startup** to always load it.
-5. On the **Solid** tab the **EasyCad** button appears. Click it, choose the tool and **Open**.
+5. On the **Solid** tab the **EasyCad** button appears. Click it, click the picture of the tool.
 
 Do not rename the folder or the `EasyCad.py` and `EasyCad.manifest` files.
 
@@ -61,22 +90,25 @@ Do not rename the folder or the `EasyCad.py` and `EasyCad.manifest` files.
 
 ## How to use
 
-All parts are created **at the origin, on the XY plane**. Then use **Move** in Fusion to position them. All length values are in **mm**.
+Parts are created **at the origin, on the XY plane**. Then use **Move** in Fusion to position them. All lengths are in **mm**.
 
-See the full field-by-field guide in [`docs/user-guide.en.md`](docs/user-guide.en.md). Summary:
+The full field-by-field guide is in [`docs/user-guide.en.md`](docs/user-guide.en.md).
 
-- **Spur Gear:** enter module, teeth, pressure angle, **Thickness** and **Center Bore** (no bore, round with free diameter, hexagonal 5 mm or 7 mm). Click OK.
-- **Herringbone:** same fields, plus **Helix Angle** and **Mirrored**. For a pair, create one normal and one mirrored gear with the same data.
-- **Bevel Gear:** module, pinion and gear teeth, face width (smaller than the cone distance) and **one bore for each gear**.
-- **Timing Pulley:** choose the family (GT, HTD or XL), size and teeth; set **Thickness**, bore and, if you want, **With flange**.
-- **Worm Gear / Lattice:** see the user guide.
+### Available bores
 
-### Hexagonal bore
+| Bore | Size |
+| --- | --- |
+| No bore / Round | Free diameter |
+| Hexagonal 5 mm and 7 mm | Across flats, with Ø0.8 mm relief on the 6 corners |
+| Hexagonal 3/8" and 1/2" | Across flats, with the same corner relief |
+| REX 8 mm (goBILDA) | 7 mm hex across flats with corners on an 8 mm circle |
+| Hub goBILDA | 14 mm center and four 4.15 mm holes on a 16 mm square |
 
-Hexagon with **5 mm or 7 mm across flats**, pointing up, with a Ø0.8 mm circle on each of the 6 vertices (corner relief).
+The **bore fit** field accepts **-2 to +2 mm**: positive is looser, negative is tighter. Available on spur, herringbone, bevel and pulley.
 
 ## Important notes
 
+- Belt teeth use nominal dimensions. The HTD belt-to-pulley fit was not simulated: print a test section before relying on it.
 - The **XL** profile dimensions are nominal reference values. Check them against your belt manufacturer's drawing before producing.
 - The herringbone gear is built by a twisted sweep plus a mirror about the mid plane. If the helix comes out with the wrong hand, use **Mirrored**.
 - Always check the parts in Fusion before 3D printing or machining.
@@ -98,7 +130,7 @@ The code is licensed under **MIT** (see [`LICENSE`](LICENSE) and the [`EasyCad/l
 | Bevel gear generator | Credit to R. Marchese (as noted in the original FusionKit) | as in FusionKit |
 | Lightening Lattice: pyclipper 1.4.0 library | Ratajc, Treyer, Chalton | MIT |
 | Lightening Lattice: Clipper 6.4.2 library (inside pyclipper) | Angus Johnson | Boost Software License 1.0 |
-| Translation, EasyCad integration, hex bore, herringbone gear, flange and XL pulley | Robotech FTC 26914 | MIT |
+| Translation, EasyCad integration, hex bore, herringbone gear, flange, XL pulley, new bores and bore fit, belts, calculator and new window | Robotech FTC 26914 | MIT |
 
 Full texts are in `EasyCad/licenses/` and in `EasyCad/tools/lattice/_vendor/THIRD_PARTY_NOTICES.txt`.
 
