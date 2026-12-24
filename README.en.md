@@ -1,126 +1,128 @@
-<p align="center"><img src="docs/logo.png" alt="Robotech FTC 26914" width="160"></p>
+<p align="center"><img src="docs/logo.png" alt="Robotech FTC 26914" width="140"></p>
 
-# EasyCad
+<h1 align="center">EasyCad</h1>
 
-🌐 [Português](README.md) · **English** · [Español](README.es.md)
+<p align="center">Gears, pulleys, belts and lightening patterns in <b>Autodesk Fusion</b>, without drawing every tooth.<br>Free, made by team <b>Robotech FTC 26914</b> for FTC and FRC teams.</p>
 
-CAD tools from **Robotech FTC 26914** for **Autodesk Fusion**, bundled into a single add-in. Open Fusion, click the **EasyCad** button (with the team logo), pick the part, adjust the numbers and Fusion builds the finished solid.
+<p align="center">🌐 <a href="README.md">Português</a> · <b>English</b> · <a href="README.es.md">Español</a></p>
 
-Based on [FusionKit](https://github.com/000ZJM000/FusionKit) (MIT) by Jeremy. Interface translated and many new features added for our robotics routine.
+<p align="center"><a href="https://github.com/robotechftc-dotcom/EasyCad/raw/main/downloads/EasyCad-en.zip"><b>⬇️ Download EasyCad in English</b></a></p>
 
-> **Windows** only. Works with personal, educational and commercial Fusion.
+---
+
+## What it is
+
+EasyCad is an **add-in**: a small program that puts a new button inside Fusion. Click the part you want, type the numbers (teeth, bore, thickness) and it appears as a finished 3D part.
+
+<p align="center">
+<img src="docs/imagens/janela-en.png" width="240" alt="EasyCad window with the tools">
+&nbsp;&nbsp;
+<img src="docs/imagens/calculadora-en.png" width="240" alt="Center distance calculator">
+</p>
+<p align="center"><i>Left: the window where you choose a tool. Right: the center distance calculator.</i></p>
+
+**You need:** a **Windows** computer with **Autodesk Fusion** installed (personal, educational or commercial). No programming required.
+
+## 1. Download
+
+Click your language. The download starts right away:
+
+| Language | Download |
+| --- | --- |
+| 🇧🇷 Português | [⬇️ EasyCad-pt-BR.zip](https://github.com/robotechftc-dotcom/EasyCad/raw/main/downloads/EasyCad-pt-BR.zip) |
+| 🇺🇸 **English** | [⬇️ EasyCad-en.zip](https://github.com/robotechftc-dotcom/EasyCad/raw/main/downloads/EasyCad-en.zip) |
+| 🇪🇸 Español | [⬇️ EasyCad-es.zip](https://github.com/robotechftc-dotcom/EasyCad/raw/main/downloads/EasyCad-es.zip) |
+
+Download **only one**: it is the same program in different languages. Do not use GitHub's green "Code" button, which downloads the whole project.
+
+## 2. Install
+
+1. **Extract the ZIP.** Right-click the downloaded file → **Extract All**. You will get a folder named **`EasyCad`**.
+2. **Keep the `EasyCad` folder** somewhere permanent, such as *Documents*. If you move or delete it later, the add-in stops loading. Avoid OneDrive folders.
+3. **Open Fusion** and go to **Utilities → Scripts and Add-Ins** (or press `Shift + S`).
+4. Click **+** and choose **Script or add-in from device**. Select the **`EasyCad`** folder, the one with `EasyCad.py` inside.
+5. Find **EasyCad** in the list, **run** it and turn on **Run on Startup** so it always opens with Fusion.
+
+✅ **It worked if** the **EasyCad** button (a gear) appeared on the **Solid** tab.
+
+> Button names vary slightly between Fusion versions. If yours has no **+**, copy the `EasyCad` folder to `%APPDATA%\Autodesk\Autodesk Fusion 360\API\AddIns\`, restart Fusion and continue from step 5.
+
+## 3. Create your first part
+
+1. Open a new design in Fusion.
+2. On the **Solid** tab, click **EasyCad**. The window opens on the right.
+3. Click the picture of the **spur gear**.
+4. Keep the values already filled in and click **OK**.
+
+The gear appears at the center of the design. Use Fusion's **Move** command to reposition it.
+
+> **Remember:** two gears only mesh if they have the **same module**. All dimensions are in millimeters.
 
 ## Tools
 
-For **FTC** and **FRC** teams. The EasyCad window docks on the right with a picture for each tool: click the picture to open it.
+| | Tool | What it is for |
+| :---: | --- | --- |
+| <img src="languages/en/EasyCad/resources/previews/spur.png" width="64" alt=""> | **Spur Gear** | The common gear with straight teeth |
+| <img src="languages/en/EasyCad/resources/previews/herringbone.png" width="64" alt=""> | **Herringbone Gear** | V-shaped teeth. For a pair, create one normal and one **Mirrored** |
+| <img src="languages/en/EasyCad/resources/previews/bevel.png" width="64" alt=""> | **Bevel Gear (90°)** | A pair that turns motion by 90° |
+| <img src="languages/en/EasyCad/resources/previews/worm.png" width="64" alt=""> | **Worm Gear** | Worm and wheel, for a large reduction in little space |
+| <img src="languages/en/EasyCad/resources/previews/pulley.png" width="64" alt=""> | **Timing Pulley** | GT, HTD or XL toothed pulley with optional flange |
+| <img src="languages/en/EasyCad/resources/previews/belt.png" width="64" alt=""> | **Belt generator** | The belt mounted around two pulleys, and the distance between them |
+| <img src="languages/en/EasyCad/resources/previews/belt_tpu.png" width="64" alt=""> | **Custom belt (TPU)** | Round belt for TPU printing |
+| <img src="languages/en/EasyCad/resources/previews/lattice.png" width="64" alt=""> | **Lightening Lattice** | Cuts a pattern in a flat face to make the part lighter |
+| <img src="languages/en/EasyCad/resources/previews/calc.png" width="64" alt=""> | **Center distance** | Calculates how far apart the shafts go, with REV and goBILDA parts. Creates no part |
 
-### Gears
+Each part comes out as its own **component** with a grouped timeline, so your design stays tidy.
 
-| Spur | Herringbone | Bevel (90°) | Worm |
-| :---: | :---: | :---: | :---: |
-| <img src="languages/en/EasyCad/resources/previews/spur.png" width="110" alt="Spur"> | <img src="languages/en/EasyCad/resources/previews/herringbone.png" width="110" alt="Herringbone"> | <img src="languages/en/EasyCad/resources/previews/bevel.png" width="110" alt="Bevel (90°)"> | <img src="languages/en/EasyCad/resources/previews/worm.png" width="110" alt="Worm"> |
+Every field is explained in the **[full user guide](docs/user-guide.en.md)**.
 
-| Tool | What it creates |
+## Which bore to choose
+
+| Bore | When to use it |
 | --- | --- |
-| Spur Gear | Straight involute gear as a solid, with thickness and bore |
-| Herringbone Gear | V-shaped gear (two opposite helices), with a **mirrored** option to form a pair |
-| Bevel Gear (90°) | Pinion + gear pair, axes at 90°, with a separate bore for each |
-| Worm Gear | Worm and wheel, separate or as an assembly |
+| Round | Round shaft or screw: you type the diameter |
+| Hexagonal 5 mm | 5 mm hex shaft (REV FTC) |
+| Hexagonal 7 mm | 7 mm hex |
+| Hexagonal 3/8" or 1/2" | Inch hex shafts, common in FRC |
+| REX 8 mm | goBILDA 8 mm REX shaft |
+| Hub goBILDA | 14 mm center and 4 holes on a 16 mm square, to bolt on goBILDA parts |
 
-### Pulleys and belts
+**Too tight or too loose off the 3D printer?** Use the **Bore Clearance** field: `0.2` is looser and `-0.2` is tighter. Print a test part first. To let a screw cut its own thread, see [the guide](docs/user-guide.en.md#bore-clearance).
 
-| Pulley | Belt generator | TPU belt |
-| :---: | :---: | :---: |
-| <img src="languages/en/EasyCad/resources/previews/pulley.png" width="110" alt="Pulley"> | <img src="languages/en/EasyCad/resources/previews/belt.png" width="110" alt="Belt generator"> | <img src="languages/en/EasyCad/resources/previews/belt_tpu.png" width="110" alt="TPU belt"> |
+## Common problems
 
-| Tool | What it creates |
+| What happens | How to fix it |
 | --- | --- |
-| Timing Pulley | Toothed pulley as a solid (GT, HTD and XL), with bore and optional flange |
-| Belt generator | 3D belt in its real working shape around two pulleys (GT2, HTD and XL) |
-| Custom belt (TPU) | Round solid belt for TPU printing |
+| EasyCad is not in the list | Check that you extracted the ZIP and chose the folder with `EasyCad.py` inside |
+| It is in the list but there is no button | Run EasyCad in Scripts and Add-Ins, then look at the **Solid** tab with a design open |
+| It disappeared after closing Fusion | Turn on **Run on Startup** |
+| It suddenly stopped working | The `EasyCad` folder was moved or deleted. Add it again |
+| The bore is too large | Use a smaller bore or more teeth |
+| Belt teeth do not fit | Use at least the number of teeth shown in the window |
+| Only a sketch was created | The thickness or width is set to 0 |
 
-### Lightening and calculator
+Still stuck? [Open an issue](../../issues) with the tool you used, what you typed and a screenshot of the error.
 
-| Lattice | Center distance |
-| :---: | :---: |
-| <img src="languages/en/EasyCad/resources/previews/lattice.png" width="110" alt="Lattice"> | <img src="languages/en/EasyCad/resources/previews/calc.png" width="110" alt="Center distance"> |
+## Update or remove
 
-| Tool | What it does |
-| --- | --- |
-| Lightening Lattice | Weight-reduction cutouts on flat faces |
-| Center distance | Shaft distance for gears, pulley and belt or chain (REV and goBILDA). Creates no part |
+- **Update or switch language:** stop EasyCad in Scripts and Add-Ins. Close Fusion, replace the old `EasyCad` folder with the new one and open Fusion again.
+- **Remove:** stop EasyCad, turn off **Run on Startup** and delete the folder.
 
-Each generated part gets its own **component** and a **timeline group** with the same name. The Lattice edits an existing part and only groups what it did.
+See what changed in each version in the [changelog](CHANGELOG.en.md).
 
-## Download
+## Before you manufacture
 
-Pick the language of the add-in interface and download the ZIP (they are in the [`downloads/`](downloads) folder):
+- Check the part in Fusion before printing or machining.
+- Belt and XL profile dimensions are nominal. Print a test piece and compare it with your belt.
+- The English and Spanish versions share the same code but have not been tested inside Fusion yet. Some internal technical messages may appear in another language.
 
-| Language | File |
-| --- | --- |
-| Português (Brasil) | [`downloads/EasyCad-pt-BR.zip`](downloads/EasyCad-pt-BR.zip) |
-| **English** | [`downloads/EasyCad-en.zip`](downloads/EasyCad-en.zip) |
-| Español | [`downloads/EasyCad-es.zip`](downloads/EasyCad-es.zip) |
+## For developers
 
-Each ZIP contains a folder named **`EasyCad`**. That is the folder you install. The three versions are the same add-in in different languages, so install **only one** of them. The source folders are `EasyCad/` (Portuguese), `languages/en/EasyCad/` and `languages/es/EasyCad/`.
-
-> If the repository is private, only people invited to it can download. To share the ZIPs with everyone, make the repository public or publish them in **Releases**.
-
-## Install
-
-1. Close Fusion.
-2. Copy the whole **`EasyCad`** folder to:
-
-   ```
-   %APPDATA%\Autodesk\Autodesk Fusion 360\API\AddIns\
-   ```
-
-   (paste that path into the File Explorer address bar). The result must be `...\AddIns\EasyCad\EasyCad.py`.
-3. Open Fusion and a design. Go to **Utilities → Scripts and Add-Ins** (`Shift+S`) → **Add-Ins** tab.
-4. Select **EasyCad** and click **Run**. Tick **Run on Startup** to always load it.
-5. On the **Solid** tab the **EasyCad** button appears. Click it, click the picture of the tool.
-
-Do not rename the folder or the `EasyCad.py` and `EasyCad.manifest` files.
-
-### Update, switch language or remove
-
-- **Update / switch language:** in Fusion, select **EasyCad** under Add-Ins and click **Stop**. Close Fusion, replace the `EasyCad` folder with the new one and open it again.
-- **Remove:** stop the add-in, untick **Run on Startup** and delete the `EasyCad` folder.
-- **Duplicate panels:** if you used the separate FusionKit tools before, stop each one under Add-Ins and untick **Run on Startup**. Only EasyCad should stay active.
-
-## How to use
-
-Parts are created **at the origin, on the XY plane**. Then use **Move** in Fusion to position them. All lengths are in **mm**.
-
-The full field-by-field guide is in [`docs/user-guide.en.md`](docs/user-guide.en.md).
-
-### Available bores
-
-| Bore | Size |
-| --- | --- |
-| No bore / Round | Free diameter |
-| Hexagonal 5 mm and 7 mm | Across flats, with Ø0.8 mm relief on the 6 corners |
-| Hexagonal 3/8" and 1/2" | Across flats, with the same corner relief |
-| REX 8 mm (goBILDA) | 7 mm hex across flats with corners on an 8 mm circle |
-| Hub goBILDA | 14 mm center and four 4.15 mm holes on a 16 mm square |
-
-The **bore fit** field accepts **-2 to +2 mm**: positive is looser, negative is tighter. Available on spur, herringbone, bevel and pulley.
-
-## Important notes
-
-- Belt teeth use nominal dimensions. The HTD belt-to-pulley fit was not simulated: print a test section before relying on it.
-- The **XL** profile dimensions are nominal reference values. Check them against your belt manufacturer's drawing before producing.
-- The herringbone gear is built by a twisted sweep plus a mirror about the mid plane. If the helix comes out with the wrong hand, use **Mirrored**.
-- Always check the parts in Fusion before 3D printing or machining.
-- The English and Spanish versions were translated for this release and have not been tested in a real Fusion session. Some internal technical messages of the pulley and lattice libraries remain in English. Report any wrong text in an issue.
-
-## Problems and suggestions
-
-Open an [issue](../../issues) with: tool name, Fusion version, steps to reproduce and the error text (screenshot of the message). See also the [changelog](CHANGELOG.en.md).
+The source is in `EasyCad/` (Portuguese), `languages/en/EasyCad/` and `languages/es/EasyCad/`. The ZIPs in `downloads/` are copies of those folders. Any change must be made in all three.
 
 ## License, credits and terms of use
 
-The code is licensed under **MIT** (see [`LICENSE`](LICENSE) and the [`EasyCad/licenses`](EasyCad/licenses) folder). Each third-party component keeps its own license.
+EasyCad started from [FusionKit](https://github.com/000ZJM000/FusionKit) by Jeremy (MIT). The code is licensed under **MIT** (see [`LICENSE`](LICENSE) and the [`EasyCad/licenses`](EasyCad/licenses) folder). Each third-party component keeps its own license.
 
 ### Credits
 

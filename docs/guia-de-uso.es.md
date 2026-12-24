@@ -6,7 +6,7 @@ Todas las longitudes están en **mm**. Las piezas se crean en el **origen, en el
 
 ## Cómo abrir una herramienta
 
-1. Pestaña **Sólido** → botón **EasyCad** (logo de Robotech).
+1. Pestaña **Sólido** → botón **EasyCad** (un engranaje).
 2. En la ventana de la derecha, haga clic en la imagen de la herramienta.
 3. Rellene los campos y haga clic en **OK**.
 

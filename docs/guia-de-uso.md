@@ -6,7 +6,7 @@ Todos os comprimentos estão em **mm**. As peças são criadas na **origem, no p
 
 ## Como abrir uma ferramenta
 
-1. Aba **Sólido** → botão **EasyCad** (logo da Robotech).
+1. Aba **Sólido** → botão **EasyCad** (uma engrenagem).
 2. Na janela à direita, clique na imagem da ferramenta.
 3. Preencha os campos e clique em **OK**.
 

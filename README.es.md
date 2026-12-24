@@ -1,126 +1,128 @@
-<p align="center"><img src="docs/logo.png" alt="Robotech FTC 26914" width="160"></p>
+<p align="center"><img src="docs/logo.png" alt="Robotech FTC 26914" width="140"></p>
 
-# EasyCad
+<h1 align="center">EasyCad</h1>
 
-🌐 [Português](README.md) · [English](README.en.md) · **Español**
+<p align="center">Engranajes, poleas, correas y aligeramiento en <b>Autodesk Fusion</b>, sin dibujar diente por diente.<br>Gratis, hecho por el equipo <b>Robotech FTC 26914</b> para equipos de FTC y FRC.</p>
 
-Herramientas CAD de **Robotech FTC 26914** para **Autodesk Fusion**, reunidas en un único add-in. Abra Fusion, haga clic en el botón **EasyCad** (con el logo del equipo), elija la pieza, ajuste los números y Fusion crea el sólido terminado.
+<p align="center">🌐 <a href="README.md">Português</a> · <a href="README.en.md">English</a> · <b>Español</b></p>
 
-Basado en [FusionKit](https://github.com/000ZJM000/FusionKit) (MIT), de Jeremy. Interfaz traducida y muchas funciones nuevas para nuestra rutina de robótica.
+<p align="center"><a href="https://github.com/robotechftc-dotcom/EasyCad/raw/main/downloads/EasyCad-es.zip"><b>⬇️ Descargar EasyCad en español</b></a></p>
 
-> Solo **Windows**. Funciona con Fusion personal, educativo y comercial.
+---
+
+## Qué es
+
+EasyCad es un **add-in**: un programa pequeño que agrega un botón dentro de Fusion. Haga clic en la pieza que quiere, escriba los números (dientes, agujero, espesor) y aparece lista en 3D.
+
+<p align="center">
+<img src="docs/imagens/janela-es.png" width="240" alt="Ventana de EasyCad con las herramientas">
+&nbsp;&nbsp;
+<img src="docs/imagens/calculadora-es.png" width="240" alt="Calculadora de distancia entre centros">
+</p>
+<p align="center"><i>A la izquierda, la ventana donde elige la herramienta. A la derecha, la calculadora de distancia entre centros.</i></p>
+
+**Necesita:** una computadora con **Windows** y **Autodesk Fusion** instalado (personal, educativo o comercial). No hace falta saber programar.
+
+## 1. Descargar
+
+Haga clic en su idioma. La descarga empieza enseguida:
+
+| Idioma | Descarga |
+| --- | --- |
+| 🇧🇷 Português | [⬇️ EasyCad-pt-BR.zip](https://github.com/robotechftc-dotcom/EasyCad/raw/main/downloads/EasyCad-pt-BR.zip) |
+| 🇺🇸 English | [⬇️ EasyCad-en.zip](https://github.com/robotechftc-dotcom/EasyCad/raw/main/downloads/EasyCad-en.zip) |
+| 🇪🇸 **Español** | [⬇️ EasyCad-es.zip](https://github.com/robotechftc-dotcom/EasyCad/raw/main/downloads/EasyCad-es.zip) |
+
+Descargue **solo uno**: es el mismo programa en distintos idiomas. No use el botón verde "Code" de GitHub, que descarga el proyecto entero.
+
+## 2. Instalar
+
+1. **Extraiga el ZIP.** Clic derecho en el archivo descargado → **Extraer todo**. Aparecerá una carpeta llamada **`EasyCad`**.
+2. **Guarde la carpeta** `EasyCad` en un lugar fijo, como *Documentos*. Si la mueve o la borra después, el add-in deja de abrirse. Evite las carpetas de OneDrive.
+3. **Abra Fusion** y vaya a **Utilidades → Scripts y Add-Ins** (o pulse `Shift + S`).
+4. Haga clic en **+** y elija la opción de agregar un script o add-in **desde el dispositivo**. Seleccione la carpeta **`EasyCad`**, la que tiene `EasyCad.py` dentro.
+5. Busque **EasyCad** en la lista, **ejecútelo** y active **Ejecutar al iniciar** para que se abra siempre con Fusion.
+
+✅ **Funcionó si** el botón **EasyCad** (un engranaje) apareció en la pestaña **Sólido**.
+
+> Los nombres de los botones cambian un poco según la versión y el idioma de Fusion. Si la suya no tiene el **+**, copie la carpeta `EasyCad` a `%APPDATA%\Autodesk\Autodesk Fusion 360\API\AddIns\`, reinicie Fusion y siga desde el paso 5.
+
+## 3. Crear la primera pieza
+
+1. Abra un diseño nuevo en Fusion.
+2. En la pestaña **Sólido**, haga clic en **EasyCad**. La ventana se abre a la derecha.
+3. Haga clic en la imagen del **engranaje cilíndrico**.
+4. Deje los valores que ya vienen y haga clic en **OK**.
+
+El engranaje aparece en el centro del diseño. Para cambiarlo de lugar, use el comando **Mover** de Fusion.
+
+> **Recuerde:** dos engranajes solo encajan si tienen el **mismo módulo**. Todas las medidas están en milímetros.
 
 ## Herramientas
 
-Para equipos de **FTC** y **FRC**. La ventana de EasyCad se abre a la derecha, con una imagen para cada herramienta: haga clic en la imagen para abrirla.
+| | Herramienta | Para qué sirve |
+| :---: | --- | --- |
+| <img src="languages/es/EasyCad/resources/previews/spur.png" width="64" alt=""> | **Engranaje Cilíndrico** | El engranaje común, de dientes rectos |
+| <img src="languages/es/EasyCad/resources/previews/herringbone.png" width="64" alt=""> | **Engranaje Espina de Pescado** | Dientes en V. Para una pareja, cree uno normal y otro **espejado** |
+| <img src="languages/es/EasyCad/resources/previews/bevel.png" width="64" alt=""> | **Engranaje Cónico (90°)** | Par para girar el movimiento 90° |
+| <img src="languages/es/EasyCad/resources/previews/worm.png" width="64" alt=""> | **Engranaje Sinfín** | Sinfín y corona, para mucha reducción en poco espacio |
+| <img src="languages/es/EasyCad/resources/previews/pulley.png" width="64" alt=""> | **Polea Sincronizadora** | Polea dentada GT, HTD o XL, con reborde opcional |
+| <img src="languages/es/EasyCad/resources/previews/belt.png" width="64" alt=""> | **Generador de correas** | La correa montada alrededor de dos poleas, y la distancia entre ellas |
+| <img src="languages/es/EasyCad/resources/previews/belt_tpu.png" width="64" alt=""> | **Correa personalizada (TPU)** | Correa redonda para imprimir en TPU |
+| <img src="languages/es/EasyCad/resources/previews/lattice.png" width="64" alt=""> | **Celosía de Aligeramiento** | Recorta una cara plana para que la pieza pese menos |
+| <img src="languages/es/EasyCad/resources/previews/calc.png" width="64" alt=""> | **Distancia entre centros** | Calcula a qué distancia van los ejes, con piezas REV y goBILDA. No crea pieza |
 
-### Engranajes
+Cada pieza sale como un **componente** propio y con el historial agrupado, para mantener el diseño ordenado.
 
-| Cilíndrico | Espina de Pescado | Cónico (90°) | Sinfín |
-| :---: | :---: | :---: | :---: |
-| <img src="languages/es/EasyCad/resources/previews/spur.png" width="110" alt="Cilíndrico"> | <img src="languages/es/EasyCad/resources/previews/herringbone.png" width="110" alt="Espina de Pescado"> | <img src="languages/es/EasyCad/resources/previews/bevel.png" width="110" alt="Cónico (90°)"> | <img src="languages/es/EasyCad/resources/previews/worm.png" width="110" alt="Sinfín"> |
+Cada campo está explicado en la **[guía de uso completa](docs/guia-de-uso.es.md)**.
 
-| Herramienta | Qué crea |
+## Qué agujero elegir
+
+| Agujero | Cuándo usarlo |
 | --- | --- |
-| Engranaje Cilíndrico | Engranaje recto de evolvente en sólido, con espesor y agujero |
-| Engranaje Espina de Pescado | Engranaje en V (dos hélices opuestas), con opción **espejada** para formar pareja |
-| Engranaje Cónico (90°) | Par piñón + corona, ejes a 90°, con agujero independiente en cada uno |
-| Engranaje Sinfín | Sinfín y corona, por separado o en conjunto |
+| Redondo | Eje redondo o tornillo: usted escribe el diámetro |
+| Hexagonal 5 mm | Eje hexagonal de 5 mm (REV FTC) |
+| Hexagonal 7 mm | Hexagonal de 7 mm |
+| Hexagonal 3/8" o 1/2" | Ejes hexagonales en pulgadas, comunes en FRC |
+| REX 8 mm | Eje REX de 8 mm de goBILDA |
+| Hub goBILDA | Centro de 14 mm y 4 agujeros en un cuadrado de 16 mm, para atornillar piezas goBILDA |
 
-### Poleas y correas
+**¿Quedó apretado o flojo al imprimir?** Use el campo **Holgura del agujero**: `0,2` lo deja más flojo y `-0,2` más apretado. Imprima antes una pieza de prueba. Para que el tornillo abra su propia rosca, vea [la guía](docs/guia-de-uso.es.md#holgura-del-agujero).
 
-| Polea | Generador de correas | Correa TPU |
-| :---: | :---: | :---: |
-| <img src="languages/es/EasyCad/resources/previews/pulley.png" width="110" alt="Polea"> | <img src="languages/es/EasyCad/resources/previews/belt.png" width="110" alt="Generador de correas"> | <img src="languages/es/EasyCad/resources/previews/belt_tpu.png" width="110" alt="Correa TPU"> |
+## Problemas comunes
 
-| Herramienta | Qué crea |
+| Qué pasa | Cómo resolverlo |
 | --- | --- |
-| Polea Sincronizadora | Polea dentada en sólido (GT, HTD y XL), con agujero y reborde opcional |
-| Generador de correas | Correa 3D con su forma real de trabajo alrededor de dos poleas (GT2, HTD y XL) |
-| Correa personalizada (TPU) | Correa redonda sólida para imprimir en TPU |
+| EasyCad no aparece en la lista | Compruebe que extrajo el ZIP y eligió la carpeta que tiene `EasyCad.py` dentro |
+| Está en la lista, pero no hay botón | Ejecute EasyCad en Scripts y Add-Ins y mire la pestaña **Sólido** con un diseño abierto |
+| Desapareció al cerrar Fusion | Active **Ejecutar al iniciar** |
+| Dejó de funcionar de repente | La carpeta `EasyCad` se movió o se borró. Agréguela de nuevo |
+| El agujero es demasiado grande | Reduzca el agujero o aumente los dientes |
+| Los dientes de la correa no alcanzan | Use al menos los dientes que indica la ventana |
+| Salió solo un dibujo | El espesor o el ancho está en 0 |
 
-### Aligeramiento y calculadora
+¿No se resolvió? [Abra una issue](../../issues) con la herramienta que usó, lo que escribió y una captura del error.
 
-| Celosía | Distancia entre centros |
-| :---: | :---: |
-| <img src="languages/es/EasyCad/resources/previews/lattice.png" width="110" alt="Celosía"> | <img src="languages/es/EasyCad/resources/previews/calc.png" width="110" alt="Distancia entre centros"> |
+## Actualizar o quitar
 
-| Herramienta | Qué hace |
-| --- | --- |
-| Celosía de Aligeramiento | Recortes para reducir peso en caras planas |
-| Distancia entre centros | Distancia entre ejes para engranajes, polea y correa o cadena (REV y goBILDA). No crea pieza |
+- **Actualizar o cambiar de idioma:** detenga EasyCad en Scripts y Add-Ins. Cierre Fusion, sustituya la carpeta `EasyCad` antigua por la nueva y ábralo de nuevo.
+- **Quitar:** detenga EasyCad, desactive **Ejecutar al iniciar** y borre la carpeta.
 
-Cada pieza generada tiene su propio **componente** y un **grupo en el historial** con el mismo nombre. La Celosía modifica una pieza existente y solo agrupa lo que hizo.
+Los cambios de cada versión están en el [historial de versiones](CHANGELOG.es.md).
 
-## Descargar
+## Antes de fabricar
 
-Elija el idioma de la interfaz del add-in y descargue el ZIP (están en la carpeta [`downloads/`](downloads)):
+- Revise la pieza en Fusion antes de imprimir o mecanizar.
+- Las medidas de las correas y del perfil XL son nominales. Imprima un trozo de prueba y compárelo con su correa.
+- Las versiones en inglés y español tienen el mismo código, pero aún no se probaron dentro de Fusion. Algunos mensajes técnicos internos pueden aparecer en otro idioma.
 
-| Idioma | Archivo |
-| --- | --- |
-| Português (Brasil) | [`downloads/EasyCad-pt-BR.zip`](downloads/EasyCad-pt-BR.zip) |
-| English | [`downloads/EasyCad-en.zip`](downloads/EasyCad-en.zip) |
-| **Español** | [`downloads/EasyCad-es.zip`](downloads/EasyCad-es.zip) |
+## Para quien programa
 
-Cada ZIP contiene una carpeta llamada **`EasyCad`**. Esa es la carpeta que se instala. Las tres versiones son el mismo add-in en idiomas distintos, así que instale **solo una**. Las carpetas de código son `EasyCad/` (portugués), `languages/en/EasyCad/` y `languages/es/EasyCad/`.
-
-> Si el repositorio es privado, solo pueden descargar las personas invitadas. Para compartir los ZIP con todos, haga público el repositorio o publíquelos en **Releases**.
-
-## Instalar
-
-1. Cierre Fusion.
-2. Copie la carpeta **`EasyCad`** completa a:
-
-   ```
-   %APPDATA%\Autodesk\Autodesk Fusion 360\API\AddIns\
-   ```
-
-   (pegue esa ruta en la barra de direcciones del Explorador de archivos). El resultado debe ser `...\AddIns\EasyCad\EasyCad.py`.
-3. Abra Fusion y un diseño. Vaya a **Utilidades → Scripts y Add-Ins** (`Shift+S`) → pestaña **Add-Ins**.
-4. Seleccione **EasyCad** y haga clic en **Ejecutar**. Marque **Ejecutar al iniciar** para cargarlo siempre.
-5. En la pestaña **Sólido** aparece el botón **EasyCad**. Haga clic, haga clic en la imagen de la herramienta.
-
-No cambie el nombre de la carpeta ni de los archivos `EasyCad.py` y `EasyCad.manifest`.
-
-### Actualizar, cambiar de idioma o quitar
-
-- **Actualizar / cambiar de idioma:** en Fusion, seleccione **EasyCad** en Add-Ins y haga clic en **Detener**. Cierre Fusion, sustituya la carpeta `EasyCad` por la nueva y ábralo de nuevo.
-- **Quitar:** detenga el add-in, desmarque **Ejecutar al iniciar** y borre la carpeta `EasyCad`.
-- **Paneles duplicados:** si antes usó las herramientas separadas de FusionKit, deténgalas en Add-Ins y desmarque **Ejecutar al iniciar**. Solo EasyCad debe quedar activo.
-
-## Cómo usar
-
-Las piezas se crean **en el origen, en el plano XY**. Después use **Mover** en Fusion para posicionarlas. Todas las longitudes están en **mm**.
-
-La guía completa, campo por campo, está en [`docs/guia-de-uso.es.md`](docs/guia-de-uso.es.md).
-
-### Agujeros disponibles
-
-| Agujero | Medida |
-| --- | --- |
-| Sin agujero / Redondo | Diámetro libre |
-| Hexagonal 5 mm y 7 mm | Entre caras, con alivio de Ø0,8 mm en las 6 esquinas |
-| Hexagonal 3/8" y 1/2" | Entre caras, con el mismo alivio |
-| REX 8 mm (goBILDA) | Hexágono de 7 mm entre caras con las esquinas en un círculo de 8 mm |
-| Hub goBILDA | Centro de 14 mm y 4 agujeros de 4,15 mm en un cuadrado de 16 mm |
-
-El campo **Holgura del agujero** acepta de **-2 a +2 mm**: positivo deja el ajuste flojo, negativo lo aprieta. Disponible en cilíndrico, espina de pescado, cónico y polea.
-
-## Notas importantes
-
-- Los dientes de las correas usan medidas nominales. El encaje de la HTD en la polea no se simuló: imprima un tramo de prueba antes de depender de ella.
-- Las medidas del perfil **XL** son valores nominales de referencia. Compruébelas con el plano del fabricante de su correa antes de fabricar.
-- La espina de pescado se hace con un barrido con torsión y un espejo en el plano medio. Si la hélice sale con la mano cambiada, use **Espejada**.
-- Revise siempre las piezas en Fusion antes de imprimir en 3D o mecanizar.
-- Las versiones en inglés y español se tradujeron para esta publicación y no se han probado en una sesión real de Fusion. Algunos mensajes técnicos internos de las bibliotecas de polea y celosía siguen en inglés. Informe cualquier texto incorrecto en una issue.
-
-## Problemas y sugerencias
-
-Abra una [issue](../../issues) con: nombre de la herramienta, versión de Fusion, pasos para reproducir y el texto del error (captura del mensaje). Vea también el [historial de versiones](CHANGELOG.es.md).
+El código está en `EasyCad/` (portugués), `languages/en/EasyCad/` y `languages/es/EasyCad/`. Los ZIP de `downloads/` son copias de esas carpetas. Todo cambio debe hacerse en las tres.
 
 ## Licencia, créditos y condiciones de uso
 
-El código está bajo licencia **MIT** (vea [`LICENSE`](LICENSE) y la carpeta [`EasyCad/licenses`](EasyCad/licenses)). Cada componente de terceros mantiene su propia licencia.
+EasyCad nació de [FusionKit](https://github.com/000ZJM000/FusionKit), de Jeremy (MIT). El código está bajo licencia **MIT** (vea [`LICENSE`](LICENSE) y la carpeta [`EasyCad/licenses`](EasyCad/licenses)). Cada componente de terceros mantiene su propia licencia.
 
 ### Créditos
 
