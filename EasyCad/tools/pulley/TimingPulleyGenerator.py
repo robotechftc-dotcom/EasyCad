@@ -43,6 +43,7 @@ import os
 import sys
 import traceback
 import time
+import rt_agrupar
 
 import adsk.core
 import adsk.fusion
@@ -528,32 +529,35 @@ def _on_execute(args):
             'compact_gt': opts.get('compact_gt', True),
             'bore_kind': opts.get('bore_kind'),
             'bore_dia_mm': opts.get('bore_dia_mm', 0.0),
+            'bore_fit_mm': opts.get('bore_fit_mm', 0.0),
         }
 
-        out = SK.build(component, res, build_opts)
+        nome = 'Polia {0} z={1}'.format(opts.get('model') or opts.get('family'), res.teeth)
+        with rt_agrupar.Peca(design, nome, pai=component) as peca:
+            out = SK.build(peca.comp, res, build_opts)
 
-        # Sólido: extruda o esboço (e os flanges, se pedidos).
-        solid_note = ''
-        try:
-            from tpg import solid as SOLID
-            solid_opts = dict(opts)
-            solid_opts['model'] = opts.get('model') or opts.get('family')
-            smsgs = SOLID.build_solid(component, out, res, solid_opts)
-            out['messages'] = list(out['messages']) + list(smsgs)
-            if opts.get('height_mm', 0.0) > 1e-6 and not smsgs:
-                solid_note = ' (sólido criado)'
-        except Exception:
-            out['messages'] = list(out['messages']) + [
-                'O esboço foi criado, mas a extrusão falhou:\n' + traceback.format_exc()]
-
-        # Optional text labels.
-        if opts['labels']:
+            # Sólido: extruda o esboço (e os flanges, se pedidos).
+            solid_note = ''
             try:
-                cx, cy = out['center']
-                SK.draw_labels(out['sketch'], SK.label_items(res, build_opts),
-                               cx=cx, cy=cy)
+                from tpg import solid as SOLID
+                solid_opts = dict(opts)
+                solid_opts['model'] = opts.get('model') or opts.get('family')
+                smsgs = SOLID.build_solid(peca.comp, out, res, solid_opts)
+                out['messages'] = list(out['messages']) + list(smsgs)
+                if opts.get('height_mm', 0.0) > 1e-6 and not smsgs:
+                    solid_note = ' (sólido criado)'
             except Exception:
-                pass
+                out['messages'] = list(out['messages']) + [
+                    'O esboço foi criado, mas a extrusão falhou:\n' + traceback.format_exc()]
+
+            # Optional text labels.
+            if opts['labels']:
+                try:
+                    cx, cy = out['center']
+                    SK.draw_labels(out['sketch'], SK.label_items(res, build_opts),
+                                   cx=cx, cy=cy)
+                except Exception:
+                    pass
 
         # Record the parameters in design attributes for later reference.
         try:

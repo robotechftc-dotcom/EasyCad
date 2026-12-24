@@ -5,6 +5,7 @@ import json
 import math
 from pathlib import Path
 import time
+import rt_agrupar
 import traceback
 import adsk.core
 import adsk.fusion
@@ -724,14 +725,16 @@ class Session:
 
             stage = "Criando o esboço"
             name = self.inputs["name"].value.strip() or "Treliça de Alívio"
-            sketch = fg.write_sketch(self.design, face, frame, result, config, name,
-                                     self.inputs["smooth"].value, update)
-            settings.attach_recipe(sketch, face, config, scene, self.selections())
-            mode = self.choice("output", OUTPUTS)
-            if mode != "sketch":
-                stage = "Cortando por extrusão"
-                fg.cut_sketch(self.design, sketch, face.body, frame, result, mode,
-                              self.inputs["depth"].value * 10, self.inputs["flip"].value, face)
+            with rt_agrupar.Peca(self.design, name, componente=False):
+                sketch = fg.write_sketch(self.design, face, frame, result, config, name,
+                                         self.inputs["smooth"].value, update)
+                settings.attach_recipe(sketch, face, config, scene, self.selections())
+                mode = self.choice("output", OUTPUTS)
+                if mode != "sketch":
+                    stage = "Cortando por extrusão"
+                    fg.cut_sketch(self.design, sketch, face.body, frame, result, mode,
+                                  self.inputs["depth"].value * 10, self.inputs["flip"].value, face)
+
             progress.progressValue = 100
             progress.hide()
             progress = None

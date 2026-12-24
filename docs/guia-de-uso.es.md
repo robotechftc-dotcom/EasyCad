@@ -7,7 +7,7 @@ Todas las longitudes están en **mm**. Las piezas se crean en el **origen, en el
 ## Cómo abrir una herramienta
 
 1. Pestaña **Sólido** → botón **EasyCad** (logo de Robotech).
-2. Marque la herramienta en la lista y haga clic en **Abrir**.
+2. En la ventana de la derecha, haga clic en la imagen de la herramienta.
 3. Rellene los campos y haga clic en **OK**.
 
 ## Engranaje Cilíndrico
@@ -22,7 +22,7 @@ Todas las longitudes están en **mm**. Las piezas se crean en el **origen, en el
 | Coef. de Addendum (ha*) / Holgura en el Pie (c*) | Altura del diente sobre y bajo el primitivo |
 | Radio del Pie (Rf) / de la Punta (Rt) | Redondeos |
 | Espesor | Ancho del engranaje (0 crea solo el boceto) |
-| Agujero Central | Sin agujero, Redondo (diámetro libre), Hexagonal 5 mm o Hexagonal 7 mm |
+| Agujero Central | Vea la sección **Agujeros** (con **holgura**) |
 
 **Distancia entre ejes** de una pareja: `m × (z1 + z2) / 2`.
 
@@ -53,9 +53,58 @@ Reborde: 1,5 mm de espesor en cada lado, Ø exterior de la polea + 4 mm, con cha
 
 Perfil **XL**: paso 5,08 mm, canal trapezoidal. Las medidas son nominales de referencia; compruébelas con el plano de su correa.
 
-## Agujero hexagonal
+## Agujeros
 
-Hexágono de 5 o 7 mm **entre caras**, con la punta hacia arriba y un círculo de Ø0,8 mm en cada vértice. El agujero debe caber en la raíz de la pieza: la ventana avisa si queda demasiado grande.
+| Agujero | Medida |
+| --- | --- |
+| Redondo | El diámetro que escriba |
+| Hexagonal 5 mm, 7 mm, 3/8", 1/2" | **Entre caras**, punta hacia arriba, círculo de Ø0,8 mm en cada vértice |
+| REX 8 mm | Hexágono de 7 mm entre caras con las esquinas en un círculo de 8 mm |
+| Hub goBILDA | Centro de 14 mm + 4 agujeros de 4,15 mm en un cuadrado de 16 mm |
+
+El agujero debe caber dentro de la raíz de la pieza; la ventana avisa si es demasiado grande.
+
+### Holgura del agujero
+
+- Positiva lo deja más flojo; negativa lo aprieta. Límite: -2 a +2 mm.
+- Se aplica al diámetro completo (o entre caras), **no** por lado.
+- **Rosca:** en el patrón Hub, -0,85 mm deja los 4 agujeros en 3,3 mm para que el tornillo M4 abra su propia rosca. El centro de 14 mm no disminuye. La rosca no se dibuja.
+- Cada impresora es distinta: imprima una pieza de prueba.
+
+## Generador de correas
+
+Crea la correa con la forma que toma montada en dos poleas.
+
+| Campo | Para qué sirve |
+| --- | --- |
+| Perfil | GT2 2 mm, GT2 3 mm, HTD 3M, HTD 5M o XL |
+| Dientes de la polea 1 y 2 | De 10 a 200 |
+| Dientes de la correa | Hasta 400. Si no alcanza, la ventana indica el mínimo |
+| Ancho de la correa | Por defecto 9 mm; mínimo 2 mm. 0 crea solo el dibujo |
+
+La ventana muestra la **distancia entre centros** mientras escribe.
+
+## Correa personalizada (TPU)
+
+Anillo dentado redondo para imprimir en TPU.
+
+| Campo | Para qué sirve |
+| --- | --- |
+| Perfil | Los mismos del generador |
+| Dientes de la correa | De 20 a 400 |
+| Ancho | Por defecto 9 mm; mínimo 2 mm |
+| Holgura en los dientes | Adelgaza los dientes para encajar en la polea (por defecto 0,15 mm) |
+
+## Distancia entre centros
+
+Elija el sistema, el tipo de transmisión, la pieza y los dientes. Números enteros de 8 a 500.
+
+| Sistema | Engranaje | Correa | Cadena |
+| --- | --- | --- | --- |
+| REV (FTC) | MOD 0,75 (plástico) y 0,8 (metal) | GT2 3 mm | #25 |
+| REV (FRC) | 20DP | HTD 5M, GT2 3 mm, RT25 (0,25 in) | #25 y #35 |
+| goBILDA | MOD 0,8 | HTD 5M, HTD 3M, GT2 2 mm | 8 mm |
+| Personalizado | | XL (5,08 mm) | |
 
 ## Engranaje Sinfín
 

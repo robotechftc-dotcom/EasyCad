@@ -39,7 +39,11 @@ def config_from_dict(data):
 
 def load_settings():
     try:
-        return config_from_dict(json.loads(SETTINGS.read_text(encoding="utf-8"))["config"])
+        data = json.loads(SETTINGS.read_text(encoding="utf-8"))
+        if data.get("schema") == 2:    # salvo com a antiga regra da fresa: volta aos padrões
+            data["config"].pop("fillet", None)
+            data["config"].pop("min_width", None)
+        return config_from_dict(data["config"])
     except (OSError, ValueError, TypeError, KeyError):
         return Config()
 
@@ -47,7 +51,7 @@ def load_settings():
 def save_settings(config):
     SETTINGS.parent.mkdir(parents=True, exist_ok=True)
     temporary = SETTINGS.with_suffix(".tmp")
-    temporary.write_text(json.dumps({"schema": 1, "config": asdict(config)},
+    temporary.write_text(json.dumps({"schema": 3, "config": asdict(config)},
                                     ensure_ascii=False, indent=2), encoding="utf-8")
     temporary.replace(SETTINGS)
 

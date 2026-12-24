@@ -6,7 +6,7 @@
     "description": {
         "": "EasyCad, the Robotech toolkit: spur, herringbone and bevel gears, worm and wheel, timing pulleys and lightening lattice, all in a single menu."
     },
-    "version": "1.0.0",
+    "version": "1.1.0",
     "runOnStartup": true,
     "supportedOS": "windows",
     "editEnabled": true
