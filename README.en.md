@@ -62,15 +62,15 @@ The gear appears at the center of the design. Use Fusion's **Move** command to r
 
 | | Tool | What it is for |
 | :---: | --- | --- |
-| <img src="languages/en/EasyCad/resources/previews/spur.png" width="64" alt=""> | **Spur Gear** | The common gear with straight teeth |
-| <img src="languages/en/EasyCad/resources/previews/herringbone.png" width="64" alt=""> | **Herringbone Gear** | V-shaped teeth. For a pair, create one normal and one **Mirrored** |
-| <img src="languages/en/EasyCad/resources/previews/bevel.png" width="64" alt=""> | **Bevel Gear (90°)** | A pair that turns motion by 90° |
-| <img src="languages/en/EasyCad/resources/previews/worm.png" width="64" alt=""> | **Worm Gear** | Worm and wheel, for a large reduction in little space |
-| <img src="languages/en/EasyCad/resources/previews/pulley.png" width="64" alt=""> | **Timing Pulley** | GT, HTD or XL toothed pulley with optional flange |
-| <img src="languages/en/EasyCad/resources/previews/belt.png" width="64" alt=""> | **Belt generator** | The belt mounted around two pulleys, and the distance between them |
-| <img src="languages/en/EasyCad/resources/previews/belt_tpu.png" width="64" alt=""> | **Custom belt (TPU)** | Round belt for TPU printing |
-| <img src="languages/en/EasyCad/resources/previews/lattice.png" width="64" alt=""> | **Lightening Lattice** | Cuts a pattern in a flat face to make the part lighter |
-| <img src="languages/en/EasyCad/resources/previews/calc.png" width="64" alt=""> | **Center distance** | Calculates how far apart the shafts go, with REV and goBILDA parts. Creates no part |
+| <img src="docs/imagens/icone-spur.png" width="90" alt=""> | **Spur Gear** | The common gear with straight teeth |
+| <img src="docs/imagens/icone-herringbone.png" width="90" alt=""> | **Herringbone Gear** | V-shaped teeth. For a pair, create one normal and one **Mirrored** |
+| <img src="docs/imagens/icone-bevel.png" width="90" alt=""> | **Bevel Gear (90°)** | A pair that turns motion by 90° |
+| <img src="docs/imagens/icone-worm.png" width="90" alt=""> | **Worm Gear** | Worm and wheel, for a large reduction in little space |
+| <img src="docs/imagens/icone-pulley.png" width="90" alt=""> | **Timing Pulley** | GT, HTD or XL toothed pulley with optional flange |
+| <img src="docs/imagens/icone-belt.png" width="90" alt=""> | **Belt generator** | The belt mounted around two pulleys, and the distance between them |
+| <img src="docs/imagens/icone-belt_tpu.png" width="90" alt=""> | **Custom belt (TPU)** | Round belt for TPU printing |
+| <img src="docs/imagens/icone-lattice.png" width="90" alt=""> | **Lightening Lattice** | Cuts a pattern in a flat face to make the part lighter |
+| <img src="docs/imagens/icone-calc.png" width="90" alt=""> | **Center distance** | Calculates how far apart the shafts go, with REV and goBILDA parts. Creates no part |
 
 Each part comes out as its own **component** with a grouped timeline, so your design stays tidy.
 

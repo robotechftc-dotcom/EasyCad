@@ -62,15 +62,15 @@ Pronto, a engrenagem aparece no centro do projeto. Para mudar de lugar, use o co
 
 | | Ferramenta | Para que serve |
 | :---: | --- | --- |
-| <img src="EasyCad/resources/previews/spur.png" width="64" alt=""> | **Engrenagem Cilíndrica** | A engrenagem comum, de dentes retos |
-| <img src="EasyCad/resources/previews/herringbone.png" width="64" alt=""> | **Engrenagem Espinha de Peixe** | Dentes em V. Para um par, crie uma normal e outra **Espelhada** |
-| <img src="EasyCad/resources/previews/bevel.png" width="64" alt=""> | **Engrenagem Cônica (90°)** | Par para virar o movimento em 90° |
-| <img src="EasyCad/resources/previews/worm.png" width="64" alt=""> | **Engrenagem Sem-fim** | Sem-fim e coroa, para muita redução em pouco espaço |
-| <img src="EasyCad/resources/previews/pulley.png" width="64" alt=""> | **Polia Sincronizadora** | Polia dentada GT, HTD ou XL, com borda opcional |
-| <img src="EasyCad/resources/previews/belt.png" width="64" alt=""> | **Gerador de correias** | A correia montada em volta de duas polias, e a distância entre elas |
-| <img src="EasyCad/resources/previews/belt_tpu.png" width="64" alt=""> | **Correia personalizada (TPU)** | Correia redonda para imprimir em TPU |
-| <img src="EasyCad/resources/previews/lattice.png" width="64" alt=""> | **Treliça de Alívio** | Recorta uma face plana para deixar a peça mais leve |
-| <img src="EasyCad/resources/previews/calc.png" width="64" alt=""> | **Distância entre centros** | Calcula a que distância ficam os eixos, com peças REV e goBILDA. Só calcula, não cria peça |
+| <img src="docs/imagens/icone-spur.png" width="90" alt=""> | **Engrenagem Cilíndrica** | A engrenagem comum, de dentes retos |
+| <img src="docs/imagens/icone-herringbone.png" width="90" alt=""> | **Engrenagem Espinha de Peixe** | Dentes em V. Para um par, crie uma normal e outra **Espelhada** |
+| <img src="docs/imagens/icone-bevel.png" width="90" alt=""> | **Engrenagem Cônica (90°)** | Par para virar o movimento em 90° |
+| <img src="docs/imagens/icone-worm.png" width="90" alt=""> | **Engrenagem Sem-fim** | Sem-fim e coroa, para muita redução em pouco espaço |
+| <img src="docs/imagens/icone-pulley.png" width="90" alt=""> | **Polia Sincronizadora** | Polia dentada GT, HTD ou XL, com borda opcional |
+| <img src="docs/imagens/icone-belt.png" width="90" alt=""> | **Gerador de correias** | A correia montada em volta de duas polias, e a distância entre elas |
+| <img src="docs/imagens/icone-belt_tpu.png" width="90" alt=""> | **Correia personalizada (TPU)** | Correia redonda para imprimir em TPU |
+| <img src="docs/imagens/icone-lattice.png" width="90" alt=""> | **Treliça de Alívio** | Recorta uma face plana para deixar a peça mais leve |
+| <img src="docs/imagens/icone-calc.png" width="90" alt=""> | **Distância entre centros** | Calcula a que distância ficam os eixos, com peças REV e goBILDA. Só calcula, não cria peça |
 
 Cada peça sai como um **componente** separado e com o histórico agrupado, para o projeto não virar bagunça.
 

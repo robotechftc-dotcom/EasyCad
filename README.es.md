@@ -62,15 +62,15 @@ El engranaje aparece en el centro del diseño. Para cambiarlo de lugar, use el c
 
 | | Herramienta | Para qué sirve |
 | :---: | --- | --- |
-| <img src="languages/es/EasyCad/resources/previews/spur.png" width="64" alt=""> | **Engranaje Cilíndrico** | El engranaje común, de dientes rectos |
-| <img src="languages/es/EasyCad/resources/previews/herringbone.png" width="64" alt=""> | **Engranaje Espina de Pescado** | Dientes en V. Para una pareja, cree uno normal y otro **espejado** |
-| <img src="languages/es/EasyCad/resources/previews/bevel.png" width="64" alt=""> | **Engranaje Cónico (90°)** | Par para girar el movimiento 90° |
-| <img src="languages/es/EasyCad/resources/previews/worm.png" width="64" alt=""> | **Engranaje Sinfín** | Sinfín y corona, para mucha reducción en poco espacio |
-| <img src="languages/es/EasyCad/resources/previews/pulley.png" width="64" alt=""> | **Polea Sincronizadora** | Polea dentada GT, HTD o XL, con reborde opcional |
-| <img src="languages/es/EasyCad/resources/previews/belt.png" width="64" alt=""> | **Generador de correas** | La correa montada alrededor de dos poleas, y la distancia entre ellas |
-| <img src="languages/es/EasyCad/resources/previews/belt_tpu.png" width="64" alt=""> | **Correa personalizada (TPU)** | Correa redonda para imprimir en TPU |
-| <img src="languages/es/EasyCad/resources/previews/lattice.png" width="64" alt=""> | **Celosía de Aligeramiento** | Recorta una cara plana para que la pieza pese menos |
-| <img src="languages/es/EasyCad/resources/previews/calc.png" width="64" alt=""> | **Distancia entre centros** | Calcula a qué distancia van los ejes, con piezas REV y goBILDA. No crea pieza |
+| <img src="docs/imagens/icone-spur.png" width="90" alt=""> | **Engranaje Cilíndrico** | El engranaje común, de dientes rectos |
+| <img src="docs/imagens/icone-herringbone.png" width="90" alt=""> | **Engranaje Espina de Pescado** | Dientes en V. Para una pareja, cree uno normal y otro **espejado** |
+| <img src="docs/imagens/icone-bevel.png" width="90" alt=""> | **Engranaje Cónico (90°)** | Par para girar el movimiento 90° |
+| <img src="docs/imagens/icone-worm.png" width="90" alt=""> | **Engranaje Sinfín** | Sinfín y corona, para mucha reducción en poco espacio |
+| <img src="docs/imagens/icone-pulley.png" width="90" alt=""> | **Polea Sincronizadora** | Polea dentada GT, HTD o XL, con reborde opcional |
+| <img src="docs/imagens/icone-belt.png" width="90" alt=""> | **Generador de correas** | La correa montada alrededor de dos poleas, y la distancia entre ellas |
+| <img src="docs/imagens/icone-belt_tpu.png" width="90" alt=""> | **Correa personalizada (TPU)** | Correa redonda para imprimir en TPU |
+| <img src="docs/imagens/icone-lattice.png" width="90" alt=""> | **Celosía de Aligeramiento** | Recorta una cara plana para que la pieza pese menos |
+| <img src="docs/imagens/icone-calc.png" width="90" alt=""> | **Distancia entre centros** | Calcula a qué distancia van los ejes, con piezas REV y goBILDA. No crea pieza |
 
 Cada pieza sale como un **componente** propio y con el historial agrupado, para mantener el diseño ordenado.
 
