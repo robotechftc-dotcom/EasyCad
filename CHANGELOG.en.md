@@ -9,7 +9,7 @@
 
 ### Bores
 - New: Hexagonal 3/8", Hexagonal 1/2", REX 8 mm and Hub goBILDA (only made if it fits).
-- **Bore fit** from -2 to +2 mm: positive is looser, negative is tighter (so a screw can cut a thread).
+- **Bore Clearance** from -2 to +2 mm: positive is looser, negative is tighter (so a screw can cut a thread).
 
 ### Organization in Fusion
 - Each generation becomes its own component and timeline group with the same name. The Lattice creates no component: what it does is named and grouped.

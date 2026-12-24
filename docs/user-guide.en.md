@@ -6,7 +6,7 @@ All lengths are in **mm**. Parts are created at the **origin, on the XY plane**;
 
 ## How to open a tool
 
-1. **Solid** tab → **EasyCad** button (Robotech logo).
+1. **Solid** tab → **EasyCad** button (a gear).
 2. In the window on the right, click the picture of the tool.
 3. Fill in the fields and click **OK**.
 
@@ -22,7 +22,7 @@ All lengths are in **mm**. Parts are created at the **origin, on the XY plane**;
 | Addendum Coef. (ha*) / Root Clearance (c*) | Tooth height above and below the pitch circle |
 | Root Fillet (Rf) / Tip Fillet (Rt) | Roundings |
 | Thickness | Gear width (0 creates only the sketch) |
-| Center Bore | See the **Bores** section (with **bore fit**) |
+| Center Bore | See the **Bores** section (with **Bore Clearance**) |
 
 **Center distance** of a pair: `m × (z1 + z2) / 2`.
 
@@ -64,7 +64,7 @@ Flange: 1.5 mm thick on each side, outer Ø of the pulley + 4 mm, with a 1.3 mm 
 
 The bore must fit inside the root of the part; the dialog warns you if it is too large.
 
-### Bore fit
+### Bore Clearance
 
 - Positive makes the bore looser; negative makes it tighter. Limit: -2 to +2 mm.
 - It applies to the whole diameter (or across flats), **not** per side.
