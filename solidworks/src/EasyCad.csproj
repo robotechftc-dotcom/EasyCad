@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Os tipos do SolidWorks vão embutidos (EmbedInteropTypes): nenhuma DLL do SolidWorks acompanha o suplemento. -->
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <AssemblyName>EasyCad</AssemblyName>
+    <RootNamespace>EasyCad</RootNamespace>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <LangVersion>8</LangVersion>
+    <Version>1.0.0</Version>
+    <Company>Robotech FTC 26914</Company>
+    <Product>EasyCad para SolidWorks</Product>
+    <Copyright>Robotech FTC 26914, licença MIT</Copyright>
+    <DebugType>none</DebugType>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <NoWarn>CS8632</NoWarn>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <PackageReference Include="SolidWorks.Interop.sldworks" Version="27.2.0" GeneratePathProperty="true" ExcludeAssets="all" PrivateAssets="all" />
+    <PackageReference Include="SolidWorks.Interop.swpublished" Version="32.1.0" GeneratePathProperty="true" ExcludeAssets="all" PrivateAssets="all" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="$(PkgSolidWorks_Interop_sldworks)/lib/SolidWorks.Interop.sldworks.dll" EmbedInteropTypes="true" Private="false" />
+    <Reference Include="$(PkgSolidWorks_Interop_swpublished)/lib/netstandard2.0/SolidWorks.Interop.swpublished.dll" EmbedInteropTypes="true" Private="false" />
+  </ItemGroup>
+</Project>

@@ -1,5 +1,20 @@
 # Historial de versiones
 
+## EasyCad para Onshape 1.0
+
+- Primera versión para Onshape, en un solo archivo, con [guía de instalación](onshape/README.es.md).
+- 9 herramientas: engranajes cilíndrico, espina de pescado, cónico 90° y sinfín, polea, generador de correas, correa TPU, distancia entre centros y celosía de aligeramiento con 14 patrones.
+- La pieza se puede editar después: cambie los dientes y se rehace.
+- El generador de correas marca el centro de las dos poleas, y la polea se puede crear en esos puntos, con los dientes alineados.
+- Corrección: los engranajes de más de unos 104 dientes se rechazaban por error.
+- Quedó fuera de la celosía: exportar DXF/SVG, elegir el porcentaje de aligeramiento y los modelos listos.
+
+## EasyCad para SolidWorks 1.0 (experimental)
+
+- Primera versión para SolidWorks 2019 o más nuevo, con [guía de instalación](solidworks/README.es.md).
+- 8 herramientas, las mismas de Fusion menos el sinfín.
+- **Aún no se probó dentro de SolidWorks.** Los cálculos, los sólidos y los comandos se probaron fuera de él, con un simulador.
+
 ## EasyCad 1.1
 
 ### Herramientas nuevas

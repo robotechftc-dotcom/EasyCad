@@ -1,0 +1,12 @@
+Precisa do SDK do .NET 8 (Windows ou Linux). Não precisa do SolidWorks.
+  cd src
+  dotnet build -c Release        -> bin/Release/EasyCad.dll
+
+src/Core      cálculos e receitas (sem SolidWorks)
+src/SW        desenho no SolidWorks, seleção e botões
+src/UI        janela
+src/Clipper2  biblioteca Clipper2 (licença Boost)
+testes/geo        contornos, engrenamento, correias, treliça
+testes/simulado   chamadas ao SolidWorks contra um simulador
+testes/solidos    refaz os sólidos no OpenCascade (Python, cadquery-ocp 7.8)
+testes/ui         fotos das janelas (Mono + xvfb)

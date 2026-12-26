@@ -2,6 +2,8 @@
 
 🌐 [Português](guia-de-uso.md) · [English](user-guide.en.md) · **Español**
 
+> Esta guía es de la versión para **Fusion**. Para las otras, vea [Onshape](../onshape/README.es.md) y [SolidWorks](../solidworks/README.es.md).
+
 Todas las longitudes están en **mm**. Las piezas se crean en el **origen, en el plano XY**; después use **Mover** para posicionarlas. Todas las ventanas tienen un cuadro **Radios (mm)** que se actualiza mientras escribe.
 
 ## Cómo abrir una herramienta

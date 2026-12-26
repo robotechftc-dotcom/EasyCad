@@ -2,6 +2,8 @@
 
 🌐 [Português](guia-de-uso.md) · **English** · [Español](guia-de-uso.es.md)
 
+> This guide covers the **Fusion** version. For the others, see [Onshape](../onshape/README.en.md) and [SolidWorks](../solidworks/README.en.md).
+
 All lengths are in **mm**. Parts are created at the **origin, on the XY plane**; then use **Move** to position them. Every dialog has a **Radii (mm)** box that updates while you type.
 
 ## How to open a tool

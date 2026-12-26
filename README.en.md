@@ -2,40 +2,54 @@
 
 <h1 align="center">EasyCad</h1>
 
-<p align="center">Gears, pulleys, belts and lightening patterns in <b>Autodesk Fusion</b>, without drawing every tooth.<br>Free, made by team <b>Robotech FTC 26914</b> for FTC and FRC teams.</p>
+<p align="center">Gears, pulleys, belts and lightening patterns in <b>Autodesk Fusion</b>, <b>Onshape</b> and <b>SolidWorks</b>, without drawing every tooth.<br>Free, made by team <b>Robotech FTC 26914</b> for FTC and FRC teams.</p>
 
 <p align="center">🌐 <a href="README.md">Português</a> · <b>English</b> · <a href="README.es.md">Español</a></p>
 
-<p align="center"><a href="https://github.com/robotechftc-dotcom/EasyCad/raw/main/downloads/EasyCad-en.zip"><b>⬇️ Download EasyCad in English</b></a></p>
+---
+
+## Choose your CAD
+
+| CAD | How to install | Status |
+| --- | --- | --- |
+| **Autodesk Fusion** (Windows) | [⬇️ Download in English](https://github.com/WinTechLib/EasyCad/raw/main/downloads/EasyCad-en.zip) and follow [the steps below](#1-download) | Version 1.1. The Portuguese version has created parts in Fusion |
+| **Onshape** (in the browser: Windows, Mac, Linux and Chromebook) | [Onshape install guide](onshape/README.en.md). Nothing to install on the computer | Version 1.0. Geometry tested in Onshape |
+| **SolidWorks** 2019 or newer (Windows) | [SolidWorks install guide](solidworks/README.en.md) | Version 1.0, **experimental**: not tested inside SolidWorks yet |
+
+All three have the same tools, with one exception: the SolidWorks version has no **worm gear**. In Onshape and SolidWorks the dialogs are in Portuguese only.
 
 ---
 
 ## What it is
 
-EasyCad is an **add-in**: a small program that puts a new button inside Fusion. Click the part you want, type the numbers (teeth, bore, thickness) and it appears as a finished 3D part.
+EasyCad is an **add-in**: a small program that puts new tools inside your CAD. Click the part you want, type the numbers (teeth, bore, thickness) and it appears as a finished 3D part.
 
 <p align="center">
 <img src="docs/imagens/janela-en.png" width="240" alt="EasyCad window with the tools">
 &nbsp;&nbsp;
 <img src="docs/imagens/calculadora-en.png" width="240" alt="Center distance calculator">
 </p>
-<p align="center"><i>Left: the window where you choose a tool. Right: the center distance calculator.</i></p>
+<p align="center"><i>In Fusion. Left: the window where you choose a tool. Right: the center distance calculator.</i></p>
+
+## Install in Fusion
+
+Using Onshape or SolidWorks? Follow the [Onshape](onshape/README.en.md) or [SolidWorks](solidworks/README.en.md) guide.
 
 **You need:** a **Windows** computer with **Autodesk Fusion** installed (personal, educational or commercial). No programming required.
 
-## 1. Download
+### 1. Download
 
 Click your language. The download starts right away:
 
 | Language | Download |
 | --- | --- |
-| 🇧🇷 Português | [⬇️ EasyCad-pt-BR.zip](https://github.com/robotechftc-dotcom/EasyCad/raw/main/downloads/EasyCad-pt-BR.zip) |
-| 🇺🇸 **English** | [⬇️ EasyCad-en.zip](https://github.com/robotechftc-dotcom/EasyCad/raw/main/downloads/EasyCad-en.zip) |
-| 🇪🇸 Español | [⬇️ EasyCad-es.zip](https://github.com/robotechftc-dotcom/EasyCad/raw/main/downloads/EasyCad-es.zip) |
+| 🇧🇷 Português | [⬇️ EasyCad-pt-BR.zip](https://github.com/WinTechLib/EasyCad/raw/main/downloads/EasyCad-pt-BR.zip) |
+| 🇺🇸 **English** | [⬇️ EasyCad-en.zip](https://github.com/WinTechLib/EasyCad/raw/main/downloads/EasyCad-en.zip) |
+| 🇪🇸 Español | [⬇️ EasyCad-es.zip](https://github.com/WinTechLib/EasyCad/raw/main/downloads/EasyCad-es.zip) |
 
 Download **only one**: it is the same program in different languages. Do not use GitHub's green "Code" button, which downloads the whole project.
 
-## 2. Install
+### 2. Install
 
 1. **Extract the ZIP.** Right-click the downloaded file → **Extract All**. You will get a folder named **`EasyCad`**.
 2. **Keep the `EasyCad` folder** somewhere permanent, such as *Documents*. If you move or delete it later, the add-in stops loading. Avoid OneDrive folders.
@@ -47,7 +61,7 @@ Download **only one**: it is the same program in different languages. Do not use
 
 > Button names vary slightly between Fusion versions. If yours has no **+**, copy the `EasyCad` folder to `%APPDATA%\Autodesk\Autodesk Fusion 360\API\AddIns\`, restart Fusion and continue from step 5.
 
-## 3. Create your first part
+### 3. Create your first part
 
 1. Open a new design in Fusion.
 2. On the **Solid** tab, click **EasyCad**. The window opens on the right.
@@ -72,7 +86,7 @@ The gear appears at the center of the design. Use Fusion's **Move** command to r
 | <img src="docs/imagens/icone-lattice.png" width="90" alt=""> | **Lightening Lattice** | Cuts a pattern in a flat face to make the part lighter |
 | <img src="docs/imagens/icone-calc.png" width="90" alt=""> | **Center distance** | Calculates how far apart the shafts go, with REV and goBILDA parts. Creates no part |
 
-Each part comes out as its own **component** with a grouped timeline, so your design stays tidy.
+In Fusion, each part comes out as its own **component** with a grouped timeline, so your design stays tidy.
 
 Every field is explained in the **[full user guide](docs/user-guide.en.md)**.
 
@@ -89,7 +103,7 @@ Every field is explained in the **[full user guide](docs/user-guide.en.md)**.
 
 **Too tight or too loose off the 3D printer?** Use the **Bore Clearance** field: `0.2` is looser and `-0.2` is tighter. Print a test part first. To let a screw cut its own thread, see [the guide](docs/user-guide.en.md#bore-clearance).
 
-## Common problems
+## Common problems in Fusion
 
 | What happens | How to fix it |
 | --- | --- |
@@ -103,7 +117,7 @@ Every field is explained in the **[full user guide](docs/user-guide.en.md)**.
 
 Still stuck? [Open an issue](../../issues) with the tool you used, what you typed and a screenshot of the error.
 
-## Update or remove
+## Update or remove in Fusion
 
 - **Update or switch language:** stop EasyCad in Scripts and Add-Ins. Close Fusion, replace the old `EasyCad` folder with the new one and open Fusion again.
 - **Remove:** stop EasyCad, turn off **Run on Startup** and delete the folder.
@@ -112,13 +126,16 @@ See what changed in each version in the [changelog](CHANGELOG.en.md).
 
 ## Before you manufacture
 
-- Check the part in Fusion before printing or machining.
+- Check the part in your CAD before printing or machining.
 - Belt and XL profile dimensions are nominal. Print a test piece and compare it with your belt.
-- The English and Spanish versions share the same code but have not been tested inside Fusion yet. Some internal technical messages may appear in another language.
+- In Fusion, the English and Spanish versions share the same code but have not been tested inside Fusion yet. Some internal technical messages may appear in another language.
 
 ## For developers
 
-The source is in `EasyCad/` (Portuguese), `languages/en/EasyCad/` and `languages/es/EasyCad/`. The ZIPs in `downloads/` are copies of those folders. Any change must be made in all three.
+The Fusion source is in `EasyCad/` (Portuguese), `languages/en/EasyCad/` and `languages/es/EasyCad/`. The ZIPs in `downloads/` are copies of those folders. Any change must be made in all three.
+
+- **Onshape:** `onshape/EasyCad-Onshape.fs`, written in FeatureScript, in a single file.
+- **SolidWorks:** `solidworks/`, written in C#. To build it, see [`COMPILAR.txt`](solidworks/COMPILAR.txt).
 
 ## License, credits and terms of use
 
@@ -133,6 +150,8 @@ EasyCad started from [FusionKit](https://github.com/000ZJM000/FusionKit) by Jere
 | Lightening Lattice: pyclipper 1.4.0 library | Ratajc, Treyer, Chalton | MIT |
 | Lightening Lattice: Clipper 6.4.2 library (inside pyclipper) | Angus Johnson | Boost Software License 1.0 |
 | Translation, EasyCad integration, hex bore, herringbone gear, flange, XL pulley, new bores and bore fit, belts, calculator and new window | Robotech FTC 26914 | MIT |
+| Lattice in SolidWorks: Clipper2 library | Angus Johnson | Boost Software License 1.0 |
+| Onshape and SolidWorks versions | Robotech FTC 26914 | MIT |
 
 Full texts are in `EasyCad/licenses/` and in `EasyCad/tools/lattice/_vendor/THIRD_PARTY_NOTICES.txt`.
 
@@ -144,6 +163,6 @@ We ask anyone who uses, copies or adapts EasyCad to:
 2. **Cite the source.** If you publish your own version, say it is based on Robotech FTC 26914's EasyCad and on FusionKit, with a link to this repository.
 3. **Say what changed.** Describe your changes in your own `CHANGELOG`, so nobody confuses your version with the original.
 4. **Use another name and logo for modified versions.** The name "EasyCad" and the Robotech FTC 26914 logo identify the team's original version.
-5. **No warranty.** The add-in is provided "as is". Always check parts in Fusion before printing or machining.
+5. **No warranty.** The add-in is provided "as is". Always check parts in your CAD before printing or machining.
 
 For partnerships, questions or permission requests, open an [issue](../../issues) in this repository.

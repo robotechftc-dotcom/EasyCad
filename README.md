@@ -2,40 +2,54 @@
 
 <h1 align="center">EasyCad</h1>
 
-<p align="center">Engrenagens, polias, correias e alívio de peso no <b>Autodesk Fusion</b>, sem desenhar dente por dente.<br>Grátis, feito pela equipe <b>Robotech FTC 26914</b> para equipes de FTC e FRC.</p>
+<p align="center">Engrenagens, polias, correias e alívio de peso no <b>Autodesk Fusion</b>, no <b>Onshape</b> e no <b>SolidWorks</b>, sem desenhar dente por dente.<br>Grátis, feito pela equipe <b>Robotech FTC 26914</b> para equipes de FTC e FRC.</p>
 
 <p align="center">🌐 <b>Português</b> · <a href="README.en.md">English</a> · <a href="README.es.md">Español</a></p>
 
-<p align="center"><a href="https://github.com/robotechftc-dotcom/EasyCad/raw/main/downloads/EasyCad-pt-BR.zip"><b>⬇️ Baixar o EasyCad em português</b></a></p>
+---
+
+## Escolha o seu CAD
+
+| CAD | Como instalar | Situação |
+| --- | --- | --- |
+| **Autodesk Fusion** (Windows) | [⬇️ Baixar em português](https://github.com/WinTechLib/EasyCad/raw/main/downloads/EasyCad-pt-BR.zip) e seguir [os passos abaixo](#1-baixar) | Versão 1.1. Já criou peças no Fusion |
+| **Onshape** (no navegador: Windows, Mac, Linux e Chromebook) | [Guia de instalação do Onshape](onshape/README.md). Não precisa instalar nada no computador | Versão 1.0. Geometria testada no Onshape |
+| **SolidWorks** 2019 ou mais novo (Windows) | [Guia de instalação do SolidWorks](solidworks/README.md) | Versão 1.0 **experimental**: ainda não foi testada dentro do SolidWorks |
+
+As ferramentas são as mesmas nos três, com uma exceção: o **sem-fim** não existe na versão do SolidWorks. No Onshape e no SolidWorks, as janelas estão só em português.
 
 ---
 
 ## O que é
 
-O EasyCad é um **add-in**: um programa pequeno que coloca um botão novo dentro do Fusion. Você clica na peça que quer, digita os números (dentes, furo, espessura) e ela aparece pronta em 3D.
+O EasyCad é um **add-in**: um programa pequeno que coloca ferramentas novas dentro do seu CAD. Você clica na peça que quer, digita os números (dentes, furo, espessura) e ela aparece pronta em 3D.
 
 <p align="center">
 <img src="docs/imagens/janela-pt.png" width="240" alt="Janela do EasyCad com as ferramentas">
 &nbsp;&nbsp;
 <img src="docs/imagens/calculadora-pt.png" width="240" alt="Calculadora de distância entre centros">
 </p>
-<p align="center"><i>À esquerda, a janela onde você escolhe a ferramenta. À direita, a calculadora de distância entre centros.</i></p>
+<p align="center"><i>No Fusion: à esquerda, a janela onde você escolhe a ferramenta; à direita, a calculadora de distância entre centros.</i></p>
+
+## Instalar no Fusion
+
+Usa Onshape ou SolidWorks? Siga o guia do [Onshape](onshape/README.md) ou do [SolidWorks](solidworks/README.md).
 
 **Você precisa de:** um computador com **Windows** e o **Autodesk Fusion** instalado (serve a versão pessoal, educacional ou comercial). Não precisa saber programar.
 
-## 1. Baixar
+### 1. Baixar
 
 Clique no seu idioma. O download começa na hora:
 
 | Idioma | Download |
 | --- | --- |
-| 🇧🇷 **Português** | [⬇️ EasyCad-pt-BR.zip](https://github.com/robotechftc-dotcom/EasyCad/raw/main/downloads/EasyCad-pt-BR.zip) |
-| 🇺🇸 English | [⬇️ EasyCad-en.zip](https://github.com/robotechftc-dotcom/EasyCad/raw/main/downloads/EasyCad-en.zip) |
-| 🇪🇸 Español | [⬇️ EasyCad-es.zip](https://github.com/robotechftc-dotcom/EasyCad/raw/main/downloads/EasyCad-es.zip) |
+| 🇧🇷 **Português** | [⬇️ EasyCad-pt-BR.zip](https://github.com/WinTechLib/EasyCad/raw/main/downloads/EasyCad-pt-BR.zip) |
+| 🇺🇸 English | [⬇️ EasyCad-en.zip](https://github.com/WinTechLib/EasyCad/raw/main/downloads/EasyCad-en.zip) |
+| 🇪🇸 Español | [⬇️ EasyCad-es.zip](https://github.com/WinTechLib/EasyCad/raw/main/downloads/EasyCad-es.zip) |
 
 Baixe **só um**: é o mesmo programa, só muda o idioma. Não use o botão verde "Code" do GitHub, que baixa o projeto inteiro.
 
-## 2. Instalar
+### 2. Instalar
 
 1. **Extraia o ZIP.** Clique com o botão direito no arquivo baixado → **Extrair tudo**. Vai aparecer uma pasta chamada **`EasyCad`**.
 2. **Guarde a pasta** `EasyCad` num lugar fixo, como *Documentos*. Se você mudar ou apagar a pasta depois, o add-in para de abrir. Evite pastas do OneDrive.
@@ -47,7 +61,7 @@ Baixe **só um**: é o mesmo programa, só muda o idioma. Não use o botão verd
 
 > Os nomes dos botões mudam um pouco conforme a versão e o idioma do Fusion. Se a sua não tiver o **+**, copie a pasta `EasyCad` para `%APPDATA%\Autodesk\Autodesk Fusion 360\API\AddIns\`, reinicie o Fusion e siga do passo 5.
 
-## 3. Criar a primeira peça
+### 3. Criar a primeira peça
 
 1. Abra um projeto novo no Fusion.
 2. Na aba **Sólido**, clique em **EasyCad**. A janela abre no lado direito.
@@ -72,7 +86,7 @@ Pronto, a engrenagem aparece no centro do projeto. Para mudar de lugar, use o co
 | <img src="docs/imagens/icone-lattice.png" width="90" alt=""> | **Treliça de Alívio** | Recorta uma face plana para deixar a peça mais leve |
 | <img src="docs/imagens/icone-calc.png" width="90" alt=""> | **Distância entre centros** | Calcula a que distância ficam os eixos, com peças REV e goBILDA. Só calcula, não cria peça |
 
-Cada peça sai como um **componente** separado e com o histórico agrupado, para o projeto não virar bagunça.
+No Fusion, cada peça sai como um **componente** separado e com o histórico agrupado, para o projeto não virar bagunça.
 
 O que cada campo faz está no **[guia de uso completo](docs/guia-de-uso.md)**.
 
@@ -89,7 +103,7 @@ O que cada campo faz está no **[guia de uso completo](docs/guia-de-uso.md)**.
 
 **Ficou apertado ou solto na impressora 3D?** Use o campo **Folga do Furo**: `0,2` deixa mais solto e `-0,2` mais apertado. Imprima uma peça de teste antes da definitiva. Para o parafuso abrir a própria rosca, veja [como fazer no guia](docs/guia-de-uso.md#folga-do-furo).
 
-## Problemas comuns
+## Problemas comuns no Fusion
 
 | O que acontece | Como resolver |
 | --- | --- |
@@ -103,7 +117,7 @@ O que cada campo faz está no **[guia de uso completo](docs/guia-de-uso.md)**.
 
 Não resolveu? [Abra uma issue](../../issues) contando qual ferramenta usou, o que digitou e com um print do erro.
 
-## Atualizar ou remover
+## Atualizar ou remover no Fusion
 
 - **Atualizar ou trocar de idioma:** em Scripts e Add-Ins, pare o EasyCad. Feche o Fusion, substitua a pasta `EasyCad` antiga pela nova e abra de novo.
 - **Remover:** pare o EasyCad, desative **Executar na inicialização** e apague a pasta.
@@ -112,13 +126,16 @@ O que mudou em cada versão está no [histórico de versões](CHANGELOG.md).
 
 ## Antes de fabricar
 
-- Confira a peça no Fusion antes de imprimir ou usinar.
+- Confira a peça no CAD antes de imprimir ou usinar.
 - As medidas das correias e do perfil XL são nominais. Imprima um pedaço de teste e compare com a sua correia.
-- As versões em inglês e espanhol têm o mesmo código, mas ainda não foram testadas dentro do Fusion.
+- No Fusion, as versões em inglês e espanhol têm o mesmo código, mas ainda não foram testadas dentro do Fusion.
 
 ## Para quem programa
 
-O código está em `EasyCad/` (português), `languages/en/EasyCad/` e `languages/es/EasyCad/`. Os ZIPs de `downloads/` são cópias dessas pastas. Uma mudança precisa ser feita nas três.
+O código do Fusion está em `EasyCad/` (português), `languages/en/EasyCad/` e `languages/es/EasyCad/`. Os ZIPs de `downloads/` são cópias dessas pastas. Uma mudança precisa ser feita nas três.
+
+- **Onshape:** `onshape/EasyCad-Onshape.fs`, em FeatureScript, tudo num arquivo só.
+- **SolidWorks:** `solidworks/`, em C#. Para compilar, veja [`COMPILAR.txt`](solidworks/COMPILAR.txt).
 
 ## Licença, créditos e condições de uso
 
@@ -133,6 +150,8 @@ O EasyCad nasceu do [FusionKit](https://github.com/000ZJM000/FusionKit), de Jere
 | Treliça de Alívio: biblioteca pyclipper 1.4.0 | Ratajc, Treyer, Chalton | MIT |
 | Treliça de Alívio: biblioteca Clipper 6.4.2 (dentro do pyclipper) | Angus Johnson | Boost Software License 1.0 |
 | Tradução, integração EasyCad, furo hexagonal, espinha de peixe, flange, polia XL, furos novos e folga, correias, calculadora e janela nova | Robotech FTC 26914 | MIT |
+| Treliça no SolidWorks: biblioteca Clipper2 | Angus Johnson | Boost Software License 1.0 |
+| Versões para Onshape e SolidWorks | Robotech FTC 26914 | MIT |
 
 Os textos completos estão em `EasyCad/licenses/` e em `EasyCad/tools/lattice/_vendor/THIRD_PARTY_NOTICES.txt`.
 
@@ -144,6 +163,6 @@ Pedimos a quem usar, copiar ou adaptar o EasyCad:
 2. **Cite a fonte.** Se publicar uma versão sua, diga que ela é baseada no EasyCad da Robotech FTC 26914 e no FusionKit, e com link para este repositório.
 3. **Indique o que mudou.** Descreva as alterações no seu `CHANGELOG`, para ninguém confundir a sua versão com a original.
 4. **Use outro nome e outra logo em versões modificadas.** O nome "EasyCad" e a logo da Robotech FTC 26914 identificam a versão original da equipe.
-5. **Sem garantia.** O add-in é oferecido "como está". Confira sempre as peças no Fusion antes de imprimir ou usinar.
+5. **Sem garantia.** O add-in é oferecido "como está". Confira sempre as peças no CAD antes de imprimir ou usinar.
 
 Para parcerias, dúvidas ou pedidos de autorização, abra uma [issue](../../issues) neste repositório.

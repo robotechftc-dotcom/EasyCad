@@ -1,5 +1,20 @@
 # Changelog
 
+## EasyCad for Onshape 1.0
+
+- First version for Onshape, in a single file, with an [install guide](onshape/README.en.md).
+- 9 tools: spur, herringbone, 90° bevel and worm gears, pulley, belt generator, TPU belt, center distance and lightening lattice with 14 patterns.
+- Parts can be edited later: change the teeth and the part rebuilds.
+- The belt generator marks the center of both pulleys, and a pulley can be created right on those points with its teeth aligned.
+- Fix: gears above roughly 104 teeth were rejected by mistake.
+- Not in the lattice: DXF/SVG export, choosing the lightening percentage and presets.
+
+## EasyCad for SolidWorks 1.0 (experimental)
+
+- First version for SolidWorks 2019 or newer, with an [install guide](solidworks/README.en.md).
+- 8 tools, the same as Fusion except the worm gear.
+- **Not tested inside SolidWorks yet.** Calculations, solids and commands were tested outside it, with a simulator.
+
 ## EasyCad 1.1
 
 ### New tools

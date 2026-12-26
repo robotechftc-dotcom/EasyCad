@@ -1,0 +1,63 @@
+EasyCad para SolidWorks 1.0
+Robotech FTC 26914 - licença MIT
+
+IMPORTANTE: esta é a primeira versão. Os cálculos e as chamadas foram testados fora do
+SolidWorks; dentro dele, o primeiro teste é o seu. Confira as medidas antes de fabricar.
+
+O QUE PRECISA
+- SolidWorks 2019 ou mais novo, de computador (o xDesign, do navegador, não aceita suplementos).
+- Windows 10 ou 11 e permissão de administrador, só na hora de instalar.
+
+INSTALAR
+1. Feche o SolidWorks.
+2. Extraia o ZIP inteiro para uma pasta.
+3. Dê dois cliques em instalar.bat e aceite o pedido do Windows.
+4. Abra o SolidWorks e uma peça nova. A aba EasyCad aparece no alto.
+   Se não aparecer: Ferramentas > Suplementos, marque EasyCad nas duas colunas.
+Se o Windows mostrar "O Windows protegeu o computador", clique em Mais informações > Executar
+assim mesmo: o arquivo não tem assinatura digital paga.
+
+Para atualizar, rode o instalar.bat da versão nova por cima. Para tirar, rode desinstalar.bat.
+
+FERRAMENTAS
+- Engrenagem Cilíndrica
+- Engrenagem Espinha de Peixe: para um par, crie uma normal e outra Espelhada.
+- Engrenagem Cônica 90°: cria duas peças. Insira as duas na montagem clicando no visto verde,
+  sem clicar na área gráfica: elas entram na origem e já ficam engrenadas.
+- Polia Sincronizadora (GT2, HTD, XL), com ou sem abas
+- Gerador de Correias: calcula a distância entre centros e marca os dois centros.
+- Correia Personalizada TPU, redonda, para imprimir
+- Treliça de Alívio: 14 padrões
+- Distância entre Centros: engrenagem, correia e corrente (REV e goBILDA)
+
+ONDE A PEÇA NASCE
+- "Criar numa peça nova" abre um arquivo novo.
+- "Criar na peça aberta" cria um corpo separado. Selecione antes uma face plana ou um plano, e um
+  ponto para o centro (Ctrl + clique). Sem nada selecionado, vale o Plano Frontal na origem.
+- Espinha de peixe, cônica e polia com abas só nascem em peça nova.
+- Um Ctrl+Z desfaz a ferramenta inteira na peça aberta.
+
+TRELIÇA DE ALÍVIO
+1. Clique na face plana que vai ser recortada.
+2. Se quiser proteger algo, segure Ctrl e selecione também:
+   outra face plana = fica inteira; aresta, linha ou arco de esboço = vira viga;
+   vértice ou ponto = fica um disco de material em volta.
+3. Clique em Treliça de Alívio, escolha o padrão e clique em Recortar.
+
+EDITAR DEPOIS
+As peças são esboços e recursos comuns do SolidWorks. Para mudar o número de dentes ou o padrão,
+crie de novo: a janela lembra os últimos valores.
+
+TESTE RÁPIDO (uns 5 minutos)
+[ ] A aba EasyCad aparece com 8 botões
+[ ] Cilíndrica com os valores padrão: diâmetro externo de 33,6 mm
+[ ] Espinha de peixe com os valores padrão
+[ ] Cônica com os valores padrão: duas peças, engrenadas na montagem
+[ ] Polia com e sem Flanges
+[ ] Gerador de Correias: 123,98 mm entre centros
+[ ] Correia TPU
+[ ] Treliça hexagonal numa chapa com furos
+
+DEU ERRADO?
+Mande a mensagem que apareceu e este arquivo: digite %APPDATA%\EasyCad na barra do Explorador de
+Arquivos e pegue o easycad.log.

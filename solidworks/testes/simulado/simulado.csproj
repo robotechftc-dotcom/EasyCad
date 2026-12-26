@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><Nullable>disable</Nullable><NoWarn>CS8632;NU1701;MSB3277</NoWarn><LangVersion>latest</LangVersion></PropertyGroup>
+  <ItemGroup><Compile Include="../../src/Core/*.cs;../../src/Clipper2/*.cs;../../src/SW/Sw.cs;../../src/SW/Registro.cs;../../src/SW/Desenhista.cs;../../src/SW/Selecao.cs" />
+  <PackageReference Include="SolidWorks.Interop.sldworks" Version="27.2.0" GeneratePathProperty="true" ExcludeAssets="all" />
+  <Reference Include="$(PkgSolidWorks_Interop_sldworks)/lib/SolidWorks.Interop.sldworks.dll" Private="true" /></ItemGroup>
+</Project>

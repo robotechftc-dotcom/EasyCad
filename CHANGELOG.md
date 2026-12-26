@@ -1,5 +1,20 @@
 # Histórico de versões
 
+## EasyCad para Onshape 1.0
+
+- Primeira versão para o Onshape, num arquivo só, com [guia de instalação](onshape/README.md).
+- 9 ferramentas: engrenagens cilíndrica, espinha de peixe, cônica 90° e sem-fim, polia, gerador de correias, correia TPU, distância entre centros e treliça de alívio com 14 padrões.
+- A peça pode ser editada depois: mude os dentes e ela se refaz.
+- O gerador de correias marca o centro das duas polias, e a polia pode ser criada direto nesses pontos, com os dentes alinhados.
+- Correção: engrenagens com mais de uns 104 dentes eram recusadas por engano.
+- Ficou de fora da treliça: exportar DXF/SVG, escolher a porcentagem de alívio e os modelos prontos.
+
+## EasyCad para SolidWorks 1.0 (experimental)
+
+- Primeira versão para o SolidWorks 2019 ou mais novo, com [guia de instalação](solidworks/README.md).
+- 8 ferramentas, as mesmas do Fusion menos o sem-fim.
+- **Ainda não foi testada dentro do SolidWorks.** Cálculos, sólidos e comandos foram testados fora dele, com um simulador.
+
 ## EasyCad 1.1
 
 ### Novas ferramentas
